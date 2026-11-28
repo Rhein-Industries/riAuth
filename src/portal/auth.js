@@ -221,6 +221,26 @@
     Object.defineProperty(flow, "finishing", { get: () => active?.finishing === true });
     return flow;
   }
+  // Every password field, including ones added later, says when Caps Lock is on. The
+  // status element is created on focus, before it has text, so screen readers announce it.
+  const capsHints = new WeakMap();
+  function capsHint(input) {
+    let hint = capsHints.get(input);
+    if (!hint) {
+      hint = document.createElement("p");
+      hint.className = "field-hint caps-lock-hint"; hint.setAttribute("role", "status");
+      input.after(hint); capsHints.set(input, hint);
+    }
+    return hint;
+  }
+  const isPassword = (target) => target instanceof HTMLInputElement && target.type === "password";
+  document.addEventListener("focusin", (event) => { if (isPassword(event.target)) capsHint(event.target); });
+  for (const type of ["keydown", "keyup"]) document.addEventListener(type, (event) => {
+    if (!isPassword(event.target) || typeof event.getModifierState !== "function") return;
+    capsHint(event.target).textContent = event.getModifierState("CapsLock") ? "Caps Lock is on." : "";
+  });
+  document.addEventListener("focusout", (event) => { if (isPassword(event.target)) capsHint(event.target).textContent = ""; });
+
   const passkeysAvailable = () => "PublicKeyCredential" in window && isSecureContext;
   const shellQuote = (s) => `'${s.replaceAll("'", "'\\''")}'`;
 

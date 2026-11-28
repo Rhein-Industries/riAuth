@@ -1,6 +1,6 @@
 # Documentation
 
-Choose a path for v0.1.2:
+Choose a path for v0.1.6:
 
 - **New Essentials operator or user?** Follow the [Essentials guide](essentials-guide.md). Its small install uses the Essentials binaries and loopback redb. Section 11 is browser invitation acceptance.
 - **New Platform operator or user?** Follow the [Platform guide](platform-guide.md). It walks the same tasks on the Platform binaries, then one configured workflow, SAML, and the LDAP provider listener. Section 14 is that same invitation page.

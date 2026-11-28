@@ -26,6 +26,12 @@ To let the first administrator choose their credentials in the browser, use
 The operator provisions a private expiring ownership proof before starting the
 pending server; visiting a fresh server alone never grants administrator access.
 
+Optionally check the configuration first. `riauth check-config` parses and validates `riauth.toml` the way `serve` does, reports missing referenced files and common deployment warnings, and does not open storage or bind a port:
+
+```sh
+riauth check-config
+```
+
 Start the service and leave this terminal open:
 
 ```sh
