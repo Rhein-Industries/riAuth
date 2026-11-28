@@ -892,16 +892,24 @@ impl Config {
         if url.scheme() == "http" && !self.listen.ip().is_loopback() {
             bail!("An HTTP issuer must listen on a loopback address");
         }
-        if !(30..=3600).contains(&self.access_token_ttl)
-            || !(300..=7_776_000).contains(&self.refresh_token_ttl)
-            || !(300..=86_400).contains(&self.session_ttl)
-        {
-            bail!(
-                "Invalid token lifetimes: access 30..3600, refresh 300..7776000, session 300..86400 seconds"
-            );
+        for (key, value, range) in [
+            ("access_token_ttl", self.access_token_ttl, 30..=3600),
+            ("refresh_token_ttl", self.refresh_token_ttl, 300..=7_776_000),
+            ("session_ttl", self.session_ttl, 300..=86_400),
+        ] {
+            if !range.contains(&value) {
+                bail!(
+                    "Invalid token lifetimes: {key} is {value}; it must be from {} through {} seconds",
+                    range.start(),
+                    range.end()
+                );
+            }
         }
         if self.password_history > 24 {
-            bail!("password_history must be from 0 through 24");
+            bail!(
+                "password_history is {}; it must be from 0 through 24",
+                self.password_history
+            );
         }
         if let Some(admission) = retained {
             return Ok(admission.clone());
@@ -927,7 +935,8 @@ impl Config {
         let mut value: Self = toml::from_str(
             &fs::read_to_string(path)
                 .with_context(|| format!("Read {}; run `riauth init` first", path.display()))?,
-        )?;
+        )
+        .with_context(|| format!("Parse {}", path.display()))?;
         if validate {
             value.validate()?;
         }
@@ -1244,6 +1253,25 @@ mod tests {
             toml::from_str(&document.replace("payroll='automatic'", "missing='automatic'"))
                 .unwrap();
         assert!(dangling.validate().is_err());
+    }
+
+    #[test]
+    fn invalid_token_lifetimes_name_the_key_value_and_range() {
+        for (key, value, range) in [
+            ("access_token_ttl", 10, "from 30 through 3600"),
+            ("refresh_token_ttl", 100, "from 300 through 7776000"),
+            ("session_ttl", 90_000, "from 300 through 86400"),
+        ] {
+            let mut config = Config::default();
+            match key {
+                "access_token_ttl" => config.access_token_ttl = value,
+                "refresh_token_ttl" => config.refresh_token_ttl = value,
+                _ => config.session_ttl = value,
+            }
+            let message = config.validate().unwrap_err().to_string();
+            assert!(message.contains(&format!("{key} is {value}")), "{message}");
+            assert!(message.contains(range), "{message}");
+        }
     }
 
     #[test]

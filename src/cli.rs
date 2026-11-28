@@ -410,6 +410,8 @@ pub enum Command {
     Init(local::InitArgs),
     /// Run the identity service with native TLS or a configured TLS reverse proxy
     Serve,
+    /// Check the local configuration file without opening storage or binding a port
+    CheckConfig,
     /// Provision a single-use browser setup proof in a private operator file (local, offline)
     PrepareSetup(local::PrepareSetupArgs),
     /// Check the connected instance
@@ -1423,6 +1425,61 @@ pub enum TokenCommand {
     },
 }
 
+/// Parses and validates the configuration as `serve` does before opening storage, and
+/// reports referenced local files that are missing. Never opens the store or reads secrets.
+fn check_config(path: &Path) -> Result<Value> {
+    let config = Config::load(path)?;
+    let missing: Vec<String> = [
+        ("tls_cert_file", config.tls_cert_file.as_deref()),
+        ("tls_key_file", config.tls_key_file.as_deref()),
+        ("database_key_file", config.database_key_file.as_deref()),
+        ("frontend.theme_dir", config.frontend.theme_dir.as_deref()),
+    ]
+    .into_iter()
+    .filter_map(|(key, file)| {
+        file.filter(|file| !file.exists())
+            .map(|file| format!("{key} ({})", file.display()))
+    })
+    .collect();
+    let mut warnings = Vec::new();
+    if config.issuer.starts_with("http://") {
+        warnings
+            .push("The issuer uses HTTP, which is only suitable for local evaluation on loopback");
+    }
+    if !config.browser_ui {
+        warnings.push("browser_ui is false, so sign-in and portal pages are not served");
+    }
+    if config.issuer.starts_with("https://")
+        && config.tls_cert_file.is_none()
+        && config.trusted_proxies.is_empty()
+    {
+        warnings.push(
+            "No native TLS and no trusted_proxies: if a reverse proxy terminates HTTPS, list its address in trusted_proxies so rate limits and audit records see client addresses",
+        );
+    }
+    if !missing.is_empty() {
+        bail!(
+            "{} is valid, but these referenced files are missing: {}",
+            path.display(),
+            missing.join(", ")
+        );
+    }
+    Ok(json!({
+        "valid": true,
+        "config_file": path,
+        "issuer": config.issuer,
+        "listen": config.listen.to_string(),
+        "storage": if config.postgres.is_some() { "postgres" } else { "redb" },
+        "data_dir": config.data_dir,
+        "browser_ui": config.browser_ui,
+        "native_tls": config.tls_cert_file.is_some(),
+        "process_role": config.process.role.as_str(),
+        "mail_configured": config.mail.is_some(),
+        "warnings": warnings,
+        "storage_opened": false,
+    }))
+}
+
 fn emit_local(cli: &Cli, value: &Value) -> Result<()> {
     if let Some(path) = &cli.output_file {
         write_private(path, &serde_json::to_vec_pretty(value)?, false)?;
@@ -1498,6 +1555,10 @@ pub async fn run(cli: Cli) -> Result<()> {
         Command::Serve => {
             let config = Config::load(&cli.config)?;
             return crate::bootstrap::serve(config).await;
+        }
+        Command::CheckConfig => {
+            emit_local(&cli, &check_config(&cli.config)?)?;
+            return Ok(());
         }
         Command::Recovery { command } => {
             let config = Config::load(&cli.config)?;
@@ -2376,7 +2437,7 @@ pub async fn run(cli: Cli) -> Result<()> {
                 .call(Method::POST, "/api/keys/rotate", None, true)
                 .await?
         }
-        Command::Saml { command: SamlCommand::ImportSp { .. } } | Command::Init(..) | Command::PrepareSetup(..) | Command::MigratePostgres(..) | Command::Serve | Command::Pkce | Command::RecoverAdmin(..) | Command::Recovery { .. } | Command::ImportAuthentik(..) | Command::MigrationPreflight { .. } | Command::Schema { .. } | Command::Capabilities | Command::Validate { .. } | Command::Keygen(..) | Command::Restore(..) => {
+        Command::Saml { command: SamlCommand::ImportSp { .. } } | Command::Init(..) | Command::PrepareSetup(..) | Command::MigratePostgres(..) | Command::Serve | Command::CheckConfig | Command::Pkce | Command::RecoverAdmin(..) | Command::Recovery { .. } | Command::ImportAuthentik(..) | Command::MigrationPreflight { .. } | Command::Schema { .. } | Command::Capabilities | Command::Validate { .. } | Command::Keygen(..) | Command::Restore(..) => {
             unreachable!()
         }
     };

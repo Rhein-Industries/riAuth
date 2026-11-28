@@ -648,6 +648,79 @@ fn cli_help_and_http_rejection_are_actionable() {
 }
 
 #[test]
+fn check_config_validates_offline_and_names_the_problem() {
+    let dir = TempDir::new().unwrap();
+    let session = dir.path().join("session.json");
+    let config = dir.path().join("riauth.toml");
+    let base = "issuer = 'http://localhost:9000'\nlisten = '127.0.0.1:9000'\ndata_dir = 'data'\naccess_token_ttl = 300\nrefresh_token_ttl = 2592000\nsession_ttl = 28800\n";
+    std::fs::write(&config, base).unwrap();
+    let report = success(invoke(
+        dir.path(),
+        &config,
+        &session,
+        &["check-config"],
+        None,
+    ));
+    assert_eq!(report["valid"], true);
+    assert_eq!(report["storage"], "redb");
+    assert_eq!(report["storage_opened"], false);
+    assert!(report["warnings"][0].as_str().unwrap().contains("HTTP"));
+    assert!(
+        !dir.path().join("data").exists(),
+        "check-config must not create storage"
+    );
+
+    std::fs::write(
+        &config,
+        base.replace("session_ttl = 28800", "session_ttl = 60"),
+    )
+    .unwrap();
+    let (code, error) = failure(invoke(
+        dir.path(),
+        &config,
+        &session,
+        &["check-config"],
+        None,
+    ));
+    assert_eq!(code, 1);
+    let message = error["message"].as_str().unwrap();
+    assert!(message.contains("session_ttl is 60"), "{message}");
+
+    std::fs::write(
+        &config,
+        format!("{base}database_key_file = 'missing.key'\n"),
+    )
+    .unwrap();
+    let (_, error) = failure(invoke(
+        dir.path(),
+        &config,
+        &session,
+        &["check-config"],
+        None,
+    ));
+    assert!(
+        error["message"]
+            .as_str()
+            .unwrap()
+            .contains("database_key_file"),
+        "{error}"
+    );
+
+    std::fs::write(&config, "issuer = \n").unwrap();
+    let (_, error) = failure(invoke(
+        dir.path(),
+        &config,
+        &session,
+        &["check-config"],
+        None,
+    ));
+    assert!(
+        error["message"].as_str().unwrap().contains("riauth.toml"),
+        "{error}"
+    );
+}
+
+#[test]
 fn legacy_usb_commands_fail_locally_with_client_guidance() {
     let dir = TempDir::new().unwrap();
     let config = PathBuf::from("missing.toml");

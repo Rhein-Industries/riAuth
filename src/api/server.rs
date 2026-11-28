@@ -1,4 +1,5 @@
 use super::*;
+use anyhow::Context as _;
 use axum::Extension;
 #[cfg(feature = "platform")]
 use axum_server::accept::Accept;
@@ -195,7 +196,14 @@ async fn serve_http(config: crate::config::Config, routes: axum::Router) -> anyh
     // Applied last, so every route, fallback and the bootstrap hand-off sees it.
     let routes = routes.layer(Extension(stopping.clone()));
     let tls = tls_configuration(&config).await?;
-    let listener = tokio::net::TcpListener::bind(config.listen).await?;
+    let listener = tokio::net::TcpListener::bind(config.listen)
+        .await
+        .with_context(|| {
+            format!(
+                "Listen on {}; stop the process using it or change `listen` in the configuration",
+                config.listen
+            )
+        })?;
     tracing::info!(
         listen = %listener.local_addr()?,
         issuer = %config.issuer,
