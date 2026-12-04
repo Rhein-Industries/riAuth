@@ -32,7 +32,7 @@ audience = "https://payroll.example.com/scim"
 
 `client_credentials` requires `client_secret_file` and must not set `refresh_token_file`. The token request is `application/x-www-form-urlencoded` and sends `grant_type`, `client_id`, `client_secret`, and the configured `scope` and `audience` when those are set.
 
-`refresh_token` requires `refresh_token_file`. `client_secret_file` is optional. The file is read on every acquisition. If the token response includes a new `refresh_token`, riAuth discards it and does **not** rewrite `refresh_token_file`. Rotate that file outside the process; the next acquisition picks up the new contents.
+`refresh_token` requires `refresh_token_file`. `client_secret_file` is optional. The file is read on every acquisition. If the token response includes a new `refresh_token`, Auth by Rhein Industries discards it and does **not** rewrite `refresh_token_file`. Rotate that file outside the process; the next acquisition picks up the new contents.
 
 Redirects from the token endpoint are not followed.
 
@@ -44,7 +44,7 @@ The access token stays in process memory, keyed by target name and a generation 
 
 The token endpoint is attempted at most twice per acquisition. HTTP 5xx and connection failures are retried once; other token-endpoint errors are not. The durable provisioning job then uses its existing backoff. A SCIM `401` drops the cached access token, acquires once more, and retries that request once. A second `401` fails the attempt.
 
-riAuth will not call SCIM when the token endpoint returns an error, a non-bearer `token_type`, or an empty token. When `scope` or `audience` is configured, a scope or audience echoed in the token response, or a `scope` / `scp` / `aud` claim in a JWT-shaped access token, must cover that configuration. The access token signature is not verified here; the SCIM server does that. An opaque token with no echoed scope or audience is accepted after the request parameters were sent.
+Auth by Rhein Industries will not call SCIM when the token endpoint returns an error, a non-bearer `token_type`, or an empty token. When `scope` or `audience` is configured, a scope or audience echoed in the token response, or a `scope` / `scp` / `aud` claim in a JWT-shaped access token, must cover that configuration. The access token signature is not verified here; the SCIM server does that. An opaque token with no echoed scope or audience is accepted after the request parameters were sent.
 
 ## Redaction
 

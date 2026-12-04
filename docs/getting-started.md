@@ -1,6 +1,6 @@
 # Get started locally
 
-This guide starts one riAuth instance on your computer, signs in as its first administrator, and registers an OpenID Connect (OIDC) web application. The default HTTP listener is bound to loopback for local evaluation.
+This guide starts one Auth by Rhein Industries instance on your computer, signs in as its first administrator, and registers an OpenID Connect (OIDC) web application. The default HTTP listener is bound to loopback for local evaluation.
 
 The install command below uses the Cargo default feature set, `platform` ([Cargo.toml](../Cargo.toml)). A new Essentials operator follows the [Essentials guide](essentials-guide.md), which selects `--features essentials` and keeps the small install on loopback redb. A new Platform operator follows the [Platform guide](platform-guide.md) for the same tasks with the Platform binaries named explicitly. Both guides separate `riauthctl` from server maintenance and from optional terminal USB.
 
@@ -12,7 +12,7 @@ Install the pinned Rust **1.98.1** toolchain, a C/C++ compiler, and CMake. Linux
 
 ```sh
 git clone https://github.com/Rhein-Industries/riAuth.git
-cd riAuth
+cd Auth by Rhein Industries
 cargo install --locked --path .
 riauth init
 ```
@@ -67,7 +67,7 @@ The response file contains the client secret. Keep it private; `deployment-priva
 | Redirect URI | `http://localhost:3000/callback`, exactly as registered |
 | Scopes and flow | `openid profile`; authorization code with S256 PKCE, `state`, and `nonce` |
 
-Start the application and use its sign-in action. riAuth presents the browser sign-in and consent pages, then redirects to the registered callback. Registration alone does not start the example application. Without an application launch URL, the portal can show this client as **Setup pending**; see [Configure an application](PORTAL.md#configure-an-application) to add a launcher.
+Start the application and use its sign-in action. Auth by Rhein Industries presents the browser sign-in and consent pages, then redirects to the registered callback. Registration alone does not start the example application. Without an application launch URL, the portal can show this client as **Setup pending**; see [Configure an application](PORTAL.md#configure-an-application) to add a launcher.
 
 ## Next steps
 

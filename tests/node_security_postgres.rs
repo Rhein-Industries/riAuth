@@ -38,9 +38,9 @@ const CAPABILITY_MISMATCH: &str =
 const ISSUER_MISMATCH: &str = "Configured issuer does not match the initialized instance";
 const POLICY_MISMATCH: &str =
     "Configured token lifetimes or password policy do not match the initialized instance";
-const POLICY_ABSENT: &str = "Stored security agreement does not record token lifetimes and password policy; stop every riAuth process, back up, and run riauth-maintenance security-agreement-record --confirm-authentication-policy --confirm-rate-limits";
+const POLICY_ABSENT: &str = "Stored security agreement does not record token lifetimes and password policy; stop every Auth by Rhein Industries process, back up, and run riauth-maintenance security-agreement-record --confirm-authentication-policy --confirm-rate-limits";
 const PEERS_CONNECTED: &str =
-    "Stop every riAuth process connected to this database before recording the security agreement";
+    "Stop every Auth by Rhein Industries process connected to this database before recording the security agreement";
 
 struct Disposable {
     control: postgres::Client,
@@ -286,7 +286,7 @@ impl Refusal {
         let text = fs::read_to_string(log).unwrap_or_default();
         assert_eq!(code, Some(2), "{text}");
         assert!(text.contains(&format!("error: {message}")), "{text}");
-        assert!(!text.contains("riAuth listening"), "{text}");
+        assert!(!text.contains("Auth by Rhein Industries listening"), "{text}");
         assert!(
             TcpStream::connect_timeout(&listen, Duration::from_millis(50)).is_err(),
             "port {listen} still accepts connections"

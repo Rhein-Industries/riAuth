@@ -200,7 +200,7 @@ async fn serve_http(config: crate::config::Config, routes: axum::Router) -> anyh
         listen = %listener.local_addr()?,
         issuer = %config.issuer,
         role = config.process.role.as_str(),
-        "riAuth listening"
+        "Auth by Rhein Industries listening"
     );
     let tls_worker = if let Some(tls) = tls.clone() {
         let config = config.clone();

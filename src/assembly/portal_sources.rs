@@ -42,7 +42,7 @@ fn refused() -> Error {
     Error::new(
         StatusCode::FORBIDDEN,
         "access_denied",
-        "riAuth didn't accept this provider account here. It may be linked to another riAuth account, the riAuth account may be disabled or an administrator this provider can't sign in, or the sign-in that started linking has expired.",
+        "Auth by Rhein Industries didn't accept this provider account here. It may be linked to another Auth by Rhein Industries account, the Auth by Rhein Industries account may be disabled or an administrator this provider can't sign in, or the sign-in that started linking has expired.",
     )
 }
 
@@ -162,7 +162,7 @@ impl Core {
             return Err(Error::new(
                 StatusCode::FORBIDDEN,
                 "local_sign_in_required",
-                "Sign in with your riAuth password or passkey to change linked providers.",
+                "Sign in with your Auth by Rhein Industries password or passkey to change linked providers.",
             ));
         }
         if bearer_backed(tx, session)?
@@ -243,7 +243,7 @@ impl Core {
     }
 
     /// What finishing would do, read without spending the login: the provider account, the
-    /// riAuth account it signs in or links, and whether a local code is still needed.
+    /// Auth by Rhein Industries account it signs in or links, and whether a local code is still needed.
     pub fn portal_source_review(&self, credential: Option<&str>) -> Result<Value> {
         let credential = credential.ok_or_else(expired)?;
         let mut review = self

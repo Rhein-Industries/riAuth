@@ -43,7 +43,7 @@ job. See [PostgreSQL responsibilities](recovery.md#postgresql-responsibilities-a
 | --- | --- |
 | The live store opens with its database key, and no administrator can authenticate | [Break-glass](#break-glass-administrator) on that store. Leave the data directory and the database in place. |
 | The live store is gone or its database key is gone, and you still have an archive plus its backup key | [Archive restore](#archive-restore) into a new directory or an empty PostgreSQL database. |
-| You have an encrypted redb copy or a PostgreSQL copy that still opens with the database key, and that copy may be older than the last served state | [Database-native recovery](#database-native-recovery). riAuth does not run PITR, `pg_dump`, or failover. |
+| You have an encrypted redb copy or a PostgreSQL copy that still opens with the database key, and that copy may be older than the last served state | [Database-native recovery](#database-native-recovery). Auth by Rhein Industries does not run PITR, `pg_dump`, or failover. |
 | The live store opens and the backup key is gone | Keep serving. Follow [Backup key lost, store still serving](#backup-key-lost-store-still-serving). Archives made with the lost key stay unreadable. |
 | The database key and every archive-plus-backup-key pair are gone | Initialize a new instance. The old users, subjects, clients, and signing keys stay unrecoverable. See [Unrecoverable cases](disaster-recovery.md#unrecoverable-cases). |
 
@@ -55,7 +55,7 @@ serving, follows [deactivation delivery](deactivation-delivery.md). Stopped,
 retrying, or cancelled outbound Shared Signals delivery, while the store is
 still serving, follows [SSF delivery](ssf-delivery.md).
 
-A PostgreSQL outage with the riAuth process still up is a database problem
+A PostgreSQL outage with the Auth by Rhein Industries process still up is a database problem
 first. The disposable PostgreSQL drill saw `/livez` stay at 200, `/readyz`
 return 503, and login return `storage_unavailable` (exit 6). Archive restore
 refuses that occupied source database. Restart or repair that database with
@@ -129,7 +129,7 @@ lineage recovery. Beside an existing redb file it creates and removes a
 scratch database named `.riauth-lock-probe-…` in the store's directory to
 test file locks, then opens the store read-only. A store another process
 already owns fails with `storage_owned` (exit 5). On PostgreSQL the same
-status command can succeed while other riAuth clients are still connected;
+status command can succeed while other Auth by Rhein Industries clients are still connected;
 the mutating commands below perform the client count.
 
 The archive key check prints a status word and does not print or decode the
@@ -163,7 +163,7 @@ caller who cannot sign in follows
 [administrator lockout](admin-lockout.md) or
 [break-glass](#break-glass-administrator).
 
-riAuth stores no escrow copy of a backup key and accepts no passphrase for
+Auth by Rhein Industries stores no escrow copy of a backup key and accepts no passphrase for
 one. `keygen` writes 32 new random bytes as base64url, with no prefix and
 no newline, through `write_private`. An existing path is refused before
 that file is linked, and the temporary file is removed. The command opens
@@ -459,7 +459,7 @@ disposable temp file so the restart could be observed.
   `Encryption key must be a private file of at most 128 bytes`.
   Stderr was `error: Encryption key must be a private file of at most 128 bytes`.
 - During that process, no TCP connection to the listen port succeeded, and
-  stderr did not contain `riAuth listening`.
+  stderr did not contain `Auth by Rhein Industries listening`.
 - The live `riauth.redb` inode `316409002`, size 61440, mtime
   `1790692308992832967`, and SHA-256
   `d4987e11d8735345321790b50230768e5119c496dfd399e043f2d8415e5bc0a5`
@@ -520,7 +520,7 @@ both server processes on exit.
 - The drill stopped the original process. Its command line contained the
   temporary config. The listen port accepted a bind 30230 ms later.
 - `riauth serve` of the restored config reached `/readyz` 200. Stderr
-  contained `riAuth listening`.
+  contained `Auth by Rhein Industries listening`.
 - `doctor` with the pre-restore session file exited 3. The JSON error was
   `invalid_token`, HTTP 401, and message
   `Authentication required or session expired`.
@@ -695,7 +695,7 @@ data object contains `"verified": true`, `"storage"` of `redb` or
 `postgresql`, `"encrypted_at_rest": true` when a database key was supplied,
 and `"serving_allowed": false`. Keep `recovery.id`. Then reconcile the
 classes in [Serving gate](recovery.md#serving-gate) against your audit export
-or incident record. The attestation flag is your statement. riAuth does not
+or incident record. The attestation flag is your statement. Auth by Rhein Industries does not
 check it.
 
 Read the pending gate from the restored config:
@@ -745,7 +745,7 @@ advances the account epoch by one, ends that user's RP sessions, queues
 their back-channel logout, deletes the name's attempt counter, and writes
 audit `admin.recover`. Existing sessions then fail the epoch check in
 `identity::validate_user`. Access tokens that a resource server accepts from
-the JWKS without asking riAuth remain valid until they expire; see
+the JWKS without asking Auth by Rhein Industries remain valid until they expire; see
 [What this does not establish](recovery.md#what-this-does-not-establish).
 
 Preflight uses the live config and the username, including when the backup
@@ -840,7 +840,7 @@ connected, then applies the restored-state policy with cause
 object is the per-collection removal count. `recovery status` repeats the id
 in `pending.id`. A logical restore into another cluster, database, or table
 can also apply the policy on open. A physical restore of the same cluster
-keeps the lineage ids, so riAuth does not detect it. Run the invalidate
+keeps the lineage ids, so Auth by Rhein Industries does not detect it. Run the invalidate
 command in that case too. The disposable dump drill saw that automatic open
 on a fresh database: `recovery status` already reported `serving_allowed`
 false and no pending id, then the first `serve` applied
@@ -901,7 +901,7 @@ reconciliation; run `riauth recovery status`.
 | Wrong backup key, damaged v3 archive, unsupported schema, or issuer mismatch | `invalid_request`, exit 2. v3 authentication finishes before `--out` is created. The R05 redb drill saw this for a wrong key and a tampered archive, with the output path absent. The lost-backup-key redb drill saw the same exit and code, with the output path absent, for its first archive opened with the replacement key. The PostgreSQL drill saw a wrong key leave the empty target empty. | Correct the key or choose another archive. The source store is unchanged. |
 | `--out` already exists | `conflict`, exit 5, `Restore requires a new output directory`. The R05 redb drill kept its marker file. | Pick a new path. |
 | Parent of `--out` is missing | `invalid_request`, exit 2. The message includes the I/O error. | Create the parent, then retry. |
-| PostgreSQL target already has records, or another riAuth client is connected | `conflict`, exit 5. The occupied-database drill kept the source serving and wrote no output directory. | Restore into an empty database after every node is stopped. |
+| PostgreSQL target already has records, or another Auth by Rhein Industries client is connected | `conflict`, exit 5. The occupied-database drill kept the source serving and wrote no output directory. | Restore into an empty database after every node is stopped. |
 | Device-trust file missing or invalid | `invalid_request`, exit 2, `Invalid backup configuration`, before `--out` exists. | Place the file at the archived path and retry. |
 | Reopen fails after import (RADIUS material, edition, issuer, or schema) | The import can remain, with `.riauth.restore-pending.toml` and no published `riauth.toml`. | Discard `$new_output`. Drop and recreate the PostgreSQL database. Do not serve that target. |
 | `serve` while the gate is pending | `conflict`, exit 5. The message names `riauth recovery status`. Both R05 drills saw exit 5 with the listener closed. | Review the pending id, then `recovery complete`. |
@@ -948,7 +948,7 @@ Redacted observations are
   same code, status, and message. Its config was absent and no relation was
   created. The CLI maps a failed PostgreSQL connection to
   `storage_unavailable` and prints that storage message.
-- Serve logged `riAuth listening`. `/readyz` returned 200 with `status` `ok`.
+- Serve logged `Auth by Rhein Industries listening`. `/readyz` returned 200 with `status` `ok`.
   Login for `drill-admin` saved a mode 0600 session file and returned `admin`
   true. The home session file was unchanged.
 - `doctor` reported `healthy` true, schema 3, revision 0, `storage`
@@ -997,14 +997,14 @@ The binary was a temp copy of Platform `riauth` SHA-256
   (database oid 16384, records oid 16386). `riauth_store.records_v1` held
   25 rows. The drill stopped if the home session file changed, and the run
   finished, so that file was unchanged.
-- After restore, and before any riAuth open of `riauth_d04_dst`, the table
+- After restore, and before any Auth by Rhein Industries open of `riauth_d04_dst`, the table
   still held 25 rows. `recovery status` reported `serving_allowed` false
   and no pending gate. The cluster system identifier matched. The observed
   database oid was 16403 and the observed records oid was 16405. That
   status command is a read. The row count stayed 25.
 - `riauth serve` of the restored config exited 5. Its stderr line was the
   pending-gate conflict text: Restored state requires reconciliation; run
-  `riauth recovery status`. The log had no `riAuth listening` line.
+  `riauth recovery status`. The log had no `Auth by Rhein Industries listening` line.
   `/readyz` and `/livez` were not requested. `serve` opens the store before
   it binds. That open applies the lineage policy and stamps the new
   lineage, so the readiness check then sees the pending id and prints the
@@ -1080,7 +1080,7 @@ loopback port. Redacted observations are
   the source. The row count stayed 25. `recovery status` before any open
   of the copy reported `serving_allowed` true and no pending gate.
 - The lab then started `serve` before `recovery invalidate`, to observe
-  that equal-lineage window. The log contained `riAuth listening`.
+  that equal-lineage window. The log contained `Auth by Rhein Industries listening`.
   `/readyz` returned 200. `doctor` with the pre-backup session file
   returned `ok` true and `healthy` true, with the same issuer, schema 3,
   and revision 0.
@@ -1095,7 +1095,7 @@ loopback port. Redacted observations are
   because the pending gate was present. The row count was 28.
 - The next `serve` exited 5. Its stderr line was the pending-gate conflict
   text: Restored state requires reconciliation; run `riauth recovery status`.
-  The log had no `riAuth listening` line. `doctor` with the pre-backup
+  The log had no `Auth by Rhein Industries listening` line. `doctor` with the pre-backup
   session file exited 1. The code was `operation_failed`, the HTTP status
   was 0, and the message was connection refused to
   `http://127.0.0.1:62103`. That call received no authentication response.
@@ -1142,7 +1142,7 @@ copy of Platform `riauth` SHA-256
   no `database_key_file` and no `tls_cert_file`. Source `recovery status`
   reported `serving_allowed` true and matching lineage (database oid 16384,
   records oid 16386, timeline 1). `riauth_store.records_v1` held 25 rows.
-  The `meta/revision` row was absent. riAuth reads that absence as revision
+  The `meta/revision` row was absent. Auth by Rhein Industries reads that absence as revision
   0, which matched `doctor`. The home session file was unchanged.
 - After that source `serve` stopped, plain
   `pg_basebackup -X stream --checkpoint=fast` wrote 47152 KiB, including
@@ -1173,7 +1173,7 @@ copy of Platform `riauth` SHA-256
   25 rows, and the `meta/revision` row was absent again. That is the
   pre-target state. The later 32 rows and revision 1 were absent from this
   copy.
-- `recovery status` on the restored copy, before any riAuth open, reported
+- `recovery status` on the restored copy, before any Auth by Rhein Industries open, reported
   `serving_allowed` true and no pending gate. Lineage was still equal. The
   lineage comparison uses the system identifier, database oid, and records
   oid. The new timeline stayed outside that comparison. The first restored
@@ -1189,7 +1189,7 @@ copy of Platform `riauth` SHA-256
   count was 28.
 - That next `serve` exited 5. Its stderr line was the pending-gate conflict
   text: Restored state requires reconciliation; run `riauth recovery status`.
-  The log had no `riAuth listening` line. `doctor` with the pre-restore
+  The log had no `Auth by Rhein Industries listening` line. `doctor` with the pre-restore
   session file exited 1. The code was `operation_failed`, the HTTP status
   was 0, and the message was connection refused to
   `http://127.0.0.1:53367`. That call received no authentication response.
@@ -1272,7 +1272,7 @@ Still open:
   describes the current CLI and management writers from source. That page
   sent no request and ran no drill.
 - Retrieving an escrowed backup key or database key on another host.
-  riAuth has no escrow store. The loopback redb drill of
+  Auth by Rhein Industries has no escrow store. The loopback redb drill of
   [Backup key lost, store still serving](#backup-key-lost-store-still-serving)
   replaced the backup key while `doctor` still succeeded, refused the old
   archive under the new key, and scratch-restored the new archive with

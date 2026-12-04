@@ -1,6 +1,6 @@
 # External signing with Vault Transit
 
-A configured Vault Transit key can sign ID tokens, access tokens, UserInfo, JARM and back-channel logout. Its private key is never imported into riAuth. The database stores a signer name, exact key version and pinned public JWK. Each returned signature is independently verified before use; an unavailable service, unexpected version or wrong signature fails token issuance.
+A configured Vault Transit key can sign ID tokens, access tokens, UserInfo, JARM and back-channel logout. Its private key is never imported into Auth by Rhein Industries. The database stores a signer name, exact key version and pinned public JWK. Each returned signature is independently verified before use; an unavailable service, unexpected version or wrong signature fails token issuance.
 
 Configure a key version in `riauth.toml`:
 

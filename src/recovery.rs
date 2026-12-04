@@ -288,7 +288,7 @@ pub enum Cause {
     StorageLineageChanged,
 }
 
-/// The PostgreSQL objects holding riAuth records. A logical restore creates new ones.
+/// The PostgreSQL objects holding Auth by Rhein Industries records. A logical restore creates new ones.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Lineage {
     pub system_identifier: Option<String>,
@@ -543,7 +543,7 @@ pub fn invalidate_restored(store: &Store) -> Result<Recovery> {
     store.write(|tx| {
         if tx.postgres_other_clients()?.is_some_and(|count| count > 0) {
             return Err(Error::conflict(
-                "Stop every riAuth process connected to this database before recovery",
+                "Stop every Auth by Rhein Industries process connected to this database before recovery",
             ));
         }
         let recovery = invalidate(tx, Cause::DatabaseRestore, None, None)?;

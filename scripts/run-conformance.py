@@ -141,7 +141,7 @@ def main(argv=None):
             "Evidence output must be a new directory")
     riauth_commit = git("rev-parse", "HEAD", cwd=ROOT)
     require(not git("status", "--porcelain", "--untracked-files=no", cwd=ROOT),
-            "riAuth tracked source has local changes")
+            "Auth by Rhein Industries tracked source has local changes")
 
     with tempfile.TemporaryDirectory(prefix="riauth-oidf-private-") as temporary:
         private = pathlib.Path(temporary)

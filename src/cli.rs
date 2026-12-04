@@ -98,7 +98,7 @@ pub fn report_error(error: &anyhow::Error, json_output: bool) -> i32 {
     name = "riauth",
     version,
     about = "OpenID Connect, operated entirely from your terminal",
-    long_about = "riAuth is a Rust identity provider with CLI administration and terminal consent. Initialize a local instance with `riauth init`, start it with `riauth serve`, and connect using `riauth login`."
+    long_about = "Auth by Rhein Industries is a Rust identity provider with CLI administration and terminal consent. Initialize a local instance with `riauth init`, start it with `riauth serve`, and connect using `riauth login`."
 )]
 pub struct Cli {
     /// Local instance configuration

@@ -183,4 +183,4 @@ jobs:
       - name: Create a draft release for maintainer review
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" target/dist/* --verify-tag --draft --title "riAuth $GITHUB_REF_NAME" --notes-file docs/release-notes.md
+        run: gh release create "$GITHUB_REF_NAME" target/dist/* --verify-tag --draft --title "Auth by Rhein Industries $GITHUB_REF_NAME" --notes-file docs/release-notes.md

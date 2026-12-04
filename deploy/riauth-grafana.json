@@ -1,5 +1,5 @@
 {
-  "description": "Panels for the riAuth series in deploy/riauth-alerts.yml. Request error rate, request latency, rate limits, worker rejections, and the queue gauges are rendered by src/api/observability.rs. Signing errors, cleanup errors, and storage write wait are rendered by src/telemetry.rs. A disposable loopback import of this file is recorded in docs/roadmap/o06-grafana-loopback.md. Each queue gauge is one series per queue label. pending and failed are index aggregates, and a retry can be counted in both. Oldest pending age is the scrape time minus the earliest timestamp in the age index for a pending row. That timestamp is created_at, and logout, mail, provisioning jobs, and SSF use plan.expires_at minus 3600 seconds when created_at is absent. Connector lag, key problems, and readiness are left unplotted.",
+  "description": "Panels for the Auth by Rhein Industries series in deploy/riauth-alerts.yml. Request error rate, request latency, rate limits, worker rejections, and the queue gauges are rendered by src/api/observability.rs. Signing errors, cleanup errors, and storage write wait are rendered by src/telemetry.rs. A disposable loopback import of this file is recorded in docs/roadmap/o06-grafana-loopback.md. Each queue gauge is one series per queue label. pending and failed are index aggregates, and a retry can be counted in both. Oldest pending age is the scrape time minus the earliest timestamp in the age index for a pending row. That timestamp is created_at, and logout, mail, provisioning jobs, and SSF use plan.expires_at minus 3600 seconds when created_at is absent. Connector lag, key problems, and readiness are left unplotted.",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
@@ -219,7 +219,7 @@
   "time": {"from": "now-6h", "to": "now"},
   "timepicker": {},
   "timezone": "browser",
-  "title": "riAuth alert metrics",
+  "title": "Auth by Rhein Industries alert metrics",
   "uid": "riauth-alert-metrics",
   "version": 1
 }

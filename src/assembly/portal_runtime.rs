@@ -154,7 +154,7 @@ impl Core {
             let pending = pending_by_code(tx, code)?;
             if pending.session_id.is_some() || pending.denied { return Err(Error::conflict("Request already decided")); }
             // The CLI signs in again before portal_decide's 300 s rule could refuse the approval.
-            Ok(json!({"application":"riAuth — My applications","issuer":self.config.issuer,"code":pending.code,
+            Ok(json!({"application":"Auth by Rhein Industries — My applications","issuer":self.config.issuer,"code":pending.code,
                 "username":user.username,"expires_at":pending.expires_at,"reauthentication_required":now().saturating_sub(session.identity.auth_time)>TERMINAL_WARN_SECONDS,
                 "requested_from":pending.requested_from,"instruction":"Only approve the code displayed in the browser you are signing in. This signs that browser in as you."}))
         })

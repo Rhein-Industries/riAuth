@@ -428,7 +428,7 @@ impl Core {
     pub fn recover_admin(&self, username: &str, password: &str, reset_mfa: bool) -> Result<()> {
         self.store.write(|tx| {
             if tx.postgres_other_clients()?.is_some_and(|count| count > 0) {
-                return Err(Error::conflict("Stop every riAuth process connected to this database before administrator recovery"));
+                return Err(Error::conflict("Stop every Auth by Rhein Industries process connected to this database before administrator recovery"));
             }
             let mut user = user_by_name(tx, username)?;
             let credential_exposed = crate::delegation::credential_exposure(tx, &user.id)?.is_some();
@@ -1397,7 +1397,7 @@ pub(crate) fn validate_client(tx: &Tx<'_>, c: &Client) -> Result<()> {
     }
     // Device trust and conditional predicates are facts of a browser session,
     // which an agent's application token never has, and proxy-client tokens
-    // never leave riAuth's outpost.
+    // never leave the Auth by Rhein Industries outpost.
     if c.settings.agent_access
         && (c.service
             || c.settings.proxy.is_some()

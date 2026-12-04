@@ -2,7 +2,7 @@
 
 [Implementation](../../src/event_map.rs) and [tests](../../tests/event_map.rs).
 
-riAuth can show where audited activity already says it happened, without calling a map tile server, a font host or a geolocation service. The picture is an original equirectangular grid compiled into the binary. It has no country borders and no copied tileset.
+Auth by Rhein Industries can show where audited activity already says it happened, without calling a map tile server, a font host or a geolocation service. The picture is an original equirectangular grid compiled into the binary. It has no country borders and no copied tileset.
 
 ## Who can open it
 
@@ -24,7 +24,7 @@ Only an explicit local `location` object is plotted:
 2. Otherwise, the actor's user attribute `location`, set through the existing user update or manifest `attributes`. Changing that attribute changes how older events without their own coordinates are grouped. Store `details.location` when a historical point must stay put. The current audit writer does not copy the attribute into new events.
 3. For an event an owned agent performed (actor `agent:{id}`), step 2 uses its owner's attribute instead, from the owner the audit writer stored in `details.parent_user` ([ENT-09](ENT-09.md#actor-attribution)). An unowned agent has no such user.
 
-Events without a usable coordinate, including unowned agents and other actors that are not users, increment `unknown`. They are not omitted. IP addresses, forwarding headers and nested audit `changes` are ignored. riAuth does not ship or query a GeoIP database, and the page does not call the browser location API. This view does not add tracking: it only reads coordinates operators already stored, and the read itself is not an audit event.
+Events without a usable coordinate, including unowned agents and other actors that are not users, increment `unknown`. They are not omitted. IP addresses, forwarding headers and nested audit `changes` are ignored. Auth by Rhein Industries does not ship or query a GeoIP database, and the page does not call the browser location API. This view does not add tracking: it only reads coordinates operators already stored, and the read itself is not an audit event.
 
 Do not put secrets, passwords or tokens in the location label or in other attribute fields you expect this view to ignore. The response is limited to rounded coordinates, an optional label and counts.
 
@@ -43,6 +43,6 @@ Nearby events in the same 0.1 degree cell are summed. Halfway cases round away f
 
 ## Internet-free deployment
 
-The grid, its stylesheet and its script are `include_str` assets inside the riAuth binary, same as the application portal. A deployment with no internet access can serve `/events` and `/api/audit/map` from local storage. The page does not request tiles, fonts, scripts or geolocation from the network. No schema migration is required.
+The grid, its stylesheet and its script are `include_str` assets inside the Auth by Rhein Industries binary, same as the application portal. A deployment with no internet access can serve `/events` and `/api/audit/map` from local storage. The page does not request tiles, fonts, scripts or geolocation from the network. No schema migration is required.
 
 See also [the HTTP API](../api.md) and [the portal](../PORTAL.md).

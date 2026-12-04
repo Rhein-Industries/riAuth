@@ -35,10 +35,10 @@ environment on each restart. Compose refuses to render without `RIAUTH_IMAGE`.
 
 [`compose-small.yml`](../deploy/compose-small.yml) runs one service with one
 named `/data` volume. That volume has **one owning process**; never mount it in
-another riAuth container or put it on shared storage. The example uses Linux
+another Auth by Rhein Industries container or put it on shared storage. The example uses Linux
 host networking so the listener and [host Caddy](../deploy/Caddyfile) share
 loopback. The host Caddy process owns public port 443 and the certificate;
-riAuth listens only on `127.0.0.1:9000`.
+Auth by Rhein Industries listens only on `127.0.0.1:9000`.
 
 Provision the private directory and an administrator password file from your
 secret manager. The password file belongs to the host operator, has mode 0600,
@@ -88,14 +88,14 @@ curl --fail https://id.example.com/.well-known/openid-configuration
 
 The Compose healthcheck calls the image's `riauth status` command against the
 local readiness alias; it checks storage, not just process existence. Back up
-the named volume through an authenticated encrypted riAuth backup, using a
+the named volume through an authenticated encrypted Auth by Rhein Industries backup, using a
 **different** backup key held outside this host. Rehearse offline restore into
 a fresh store before relying on the volume. See [backup and recovery](operations.md#encrypted-backup-and-restore).
 
 ## Two service hosts: one external PostgreSQL authority
 
 [`compose-distributed.yml`](../deploy/compose-distributed.yml) runs **one**
-riAuth process on each Linux host. It binds port 9000 on that host for an
+Auth by Rhein Industries process on each Linux host. It binds port 9000 on that host for an
 external TLS load balancer and mounts the same configuration and key material
 read-only from each host's private directory. There is no shared filesystem or
 local database volume. Its startup guard requires a `[postgres]` table, so a
@@ -105,7 +105,7 @@ port 9000 to the load balancer IPs with the host firewall.
 First provision a dedicated empty PostgreSQL database and role, a trusted CA,
 and a **separately operated** HA design. The database operator must choose
 synchronous replication, backup/PITR, writable-host routing, promotion policy
-and fencing of the old primary. riAuth does not elect or fence a database
+and fencing of the old primary. Auth by Rhein Industries does not elect or fence a database
 primary. Its `synchronous_commit=on` does not configure a synchronous standby;
 the database operator must set the standby and durability policy. In
 `deployment-private/distributed/`, owned by UID 10001 and mode
@@ -214,6 +214,6 @@ Record the reviewed recovery ID and reconciliation evidence before reopening
 traffic. Database promotion without lost commits still requires the database
 operator's fencing and verification; use the restored-state procedure when
 commit loss is possible.
-Keep encrypted riAuth backups, the distinct backup key, PostgreSQL backups,
+Keep encrypted Auth by Rhein Industries backups, the distinct backup key, PostgreSQL backups,
 TLS/CA material, configuration and external secrets in the recovery plan; the
 [disaster recovery runbook](disaster-recovery.md) lists them and the restore order.

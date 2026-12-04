@@ -868,7 +868,7 @@ fn migration_preflight_classifies_keycloak_native_kinds_without_leaking() {
         assert_eq!(item["blocking"], true);
         assert_eq!(
             item["blocker"],
-            format!("keycloak {native} {id}: no riAuth converter; rebuild or retire it")
+            format!("keycloak {native} {id}: no Auth by Rhein Industries converter; rebuild or retire it")
         );
     }
     assert!(!stdout.contains(secret));

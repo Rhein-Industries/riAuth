@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 project(RiAuthCredentialProvider LANGUAGES CXX)
 
 if(NOT WIN32 OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-  message(FATAL_ERROR "The riAuth credential provider requires 64-bit Windows")
+  message(FATAL_ERROR "The Auth by Rhein Industries credential provider requires 64-bit Windows")
 endif()
 
 add_library(RiAuth.CredentialProvider SHARED CredentialProvider.cpp CredentialProvider.def)

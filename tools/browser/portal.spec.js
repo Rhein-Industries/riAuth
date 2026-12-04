@@ -16,7 +16,7 @@ test('terminal approval, cancellation, keyboard access, reflow and private-conte
   const start = page.getByRole('button', {name:/sign in with your terminal/i});
   await expect(start).toBeVisible();
   await expect(page.getByRole('heading', {name:'Sign in', exact:true})).toBeVisible();
-  await expect(page).toHaveTitle('Sign in · riAuth');
+  await expect(page).toHaveTitle('Sign in · Auth by Rhein Industries');
   await expect(page.getByRole('complementary', {name:'Workspace navigation'})).toBeHidden();
   await expect(page.locator('#workspace-header')).toBeHidden();
   await expect(page.getByRole('button', {name:'All applications', exact:false})).toBeHidden();
@@ -41,7 +41,7 @@ test('terminal approval, cancellation, keyboard access, reflow and private-conte
   await expect(page.getByRole('link',{name:'Open Fixture application (opens in a new tab)',exact:true})).toBeVisible({timeout:15000});
   await expect(page.getByRole('complementary', {name:'Workspace navigation'})).toBeVisible();
   await expect(page.locator('#workspace-header')).toBeVisible();
-  await expect(page).toHaveTitle('Your applications · riAuth');
+  await expect(page).toHaveTitle('Your applications · Auth by Rhein Industries');
   await accessibility(page);
   // Settings are addressable workspace pages. Link navigation keeps the
   // document, while a direct request or reload reconstructs the same page.
@@ -174,7 +174,7 @@ test('terminal approval, cancellation, keyboard access, reflow and private-conte
   await expect(page.getByRole('heading', {name:'Sign in', exact:true})).toBeFocused();
   await expect(page.getByRole('complementary', {name:'Workspace navigation'})).toBeHidden();
   await expect(page.locator('#workspace-header')).toBeHidden();
-  await expect(page).toHaveTitle('Sign in · riAuth');
+  await expect(page).toHaveTitle('Sign in · Auth by Rhein Industries');
   await expect(page.getByRole('link',{name:'Settings',exact:true})).toBeHidden();
   await expect(page.getByRole('link',{name:'Open Fixture application (opens in a new tab)',exact:true})).toHaveCount(0);
 });

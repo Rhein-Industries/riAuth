@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One local session-read measurement for a riAuth binary.
+"""One local session-read measurement for an Auth by Rhein Industries binary.
 
 The measured operation is GET /api/me (Core::me) on a fresh loopback instance.
 One invocation is one binary and one backend, redb or PostgreSQL. A second pass
@@ -17,7 +17,7 @@ python3 scripts/q09_benchmark_slice.py --binary PATH --secure --backend postgres
 Build the binary in a private CARGO_TARGET_DIR with CARGO_INCREMENTAL=0.
 Do not use another worktree's target directory. A relative --binary is
 resolved from the caller's directory before any subprocess. --self-check
-does not start riAuth and does not publish timings.
+does not start Auth by Rhein Industries and does not publish timings.
 """
 
 import argparse
@@ -2028,7 +2028,7 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "--fixture-mode":
         return fixture_main(argv[1:])
-    parser = argparse.ArgumentParser(description="Measure one local riAuth session-read slice.")
+    parser = argparse.ArgumentParser(description="Measure one local Auth by Rhein Industries session-read slice.")
     parser.add_argument("--self-check", action="store_true")
     parser.add_argument("--binary")
     parser.add_argument("--backend", choices=("redb", "postgresql"), default="redb")

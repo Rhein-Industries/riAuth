@@ -200,7 +200,7 @@ test('stale, cancelled, expired and refused reviews stay closed and errors revea
     await expect(review.getByRole('button', { name: 'Cancel change' })).toBeDisabled();
     await context.clearCookies();
     await review.getByRole('button', { name: 'Refresh', exact: true }).click();
-    await expect(review.locator('#gate-title')).toHaveText('Sign in to administer riAuth');
+    await expect(review.locator('#gate-title')).toHaveText('Sign in to administer Auth by Rhein Industries');
     await expect(review.locator('#grant-digest')).toHaveCount(0);
   } finally { await context.close(); }
 });

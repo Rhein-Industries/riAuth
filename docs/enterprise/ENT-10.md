@@ -15,7 +15,7 @@ Human administrators can schedule, reschedule, cancel, list and get jobs. An age
 
 Naive local times (`2027-03-01T00:00:00`) and numeric strings are rejected. The timezone label is not consulted to interpret them.
 
-`timezone` is required. It must match `[A-Za-z0-9_+-]{1,64}(/[A-Za-z0-9_+-]{1,64}){0,2}` and is stored exactly as typed. riAuth does not ship a time zone database (`time` is built with formatting and parsing only), so the label is audit information. `UTC`, `Etc/GMT+1` and similar strings are labels, not conversions. Numeric offsets such as `+02:00` are not valid labels. Reschedule replaces both `execute_at` and `timezone` and keeps the job id. Changing the label alone does not move the instant, because the new request must supply the absolute instant again.
+`timezone` is required. It must match `[A-Za-z0-9_+-]{1,64}(/[A-Za-z0-9_+-]{1,64}){0,2}` and is stored exactly as typed. Auth by Rhein Industries does not ship a time zone database (`time` is built with formatting and parsing only), so the label is audit information. `UTC`, `Etc/GMT+1` and similar strings are labels, not conversions. Numeric offsets such as `+02:00` are not valid labels. Reschedule replaces both `execute_at` and `timezone` and keeps the job id. Changing the label alone does not move the instant, because the new request must supply the absolute instant again.
 
 `execute_at` must be after the current time and no later than 366 days ahead.
 
@@ -37,7 +37,7 @@ The job never calls a SCIM target inside its commit, and `status: done` means on
 | --- | --- |
 | `pending` | At least one target has no outcome yet, including rows held for a controller or review |
 | `delivered` | Every recorded target confirmed that the account is inactive |
-| `resolved` | Every target was delivered, or an operator attested with evidence that nothing is left active (`delivery_state: resolved`). riAuth did not verify those targets. |
+| `resolved` | Every target was delivered, or an operator attested with evidence that nothing is left active (`delivery_state: resolved`). Auth by Rhein Industries did not verify those targets. |
 | `incomplete` | No target is pending and at least one is `stale`, `failed`, `superseded`, `dismissed` (operator waiver) or `expired` (retention elapsed) |
 
 Each entry in `downstream.targets` shows that target's `delivery_state`, `status`, `hold`, `outcome`, `attempts`, `last_error`, `delivered_at`, `uncertain`, `resolution` and `dismissal`. A dismissal preserves any original ambiguity and never counts as remote completion. An agent sees an entry only with `provisioner.read` on `provisioner/<target>`. The same target check filters the stored `result.downstream.targets` representation in job reads and lists. Full `resolution` and `dismissal` attestations additionally require `user.read` on the account's current username, resolved through its retained user ID; a renamed account does not transfer that permission to a new account using the old name. Missing accounts and viewers without that permission receive null attestations. Hidden targets are counted in `hidden_targets` and still decide `state`, so a hidden pending target never reads as delivered. These read projections leave stored history unchanged. If the account had no active outbound link, `result.downstream.targets` is empty and `downstream` is omitted. Jobs completed by earlier releases keep `downstream: local-only`.

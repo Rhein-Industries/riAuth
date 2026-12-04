@@ -443,7 +443,7 @@ pub(crate) fn reject_proxy_client(tx: &impl OidcTx, request: &TokenRequest) -> R
     authenticate_client(tx, request, false)?;
     Err(Error::oauth(
         "unauthorized_client",
-        "Proxy clients are redeemed only by riAuth's outpost",
+        "Proxy clients are redeemed only by the Auth by Rhein Industries outpost",
     ))
 }
 pub(crate) fn reject_embedded_stage(transaction: &AuthenticationTransaction) -> Result<()> {

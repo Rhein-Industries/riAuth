@@ -471,7 +471,7 @@ async fn page(State(app): State<App>) -> Response {
 }
 
 /// A read carries the portal header, which a cross-site page cannot add without a CORS
-/// preflight that riAuth never grants, and any Fetch Metadata must say same-origin.
+/// preflight that Auth by Rhein Industries never grants, and any Fetch Metadata must say same-origin.
 fn reader(app: &App, headers: &HeaderMap) -> Result<String> {
     let fetch_site = headers.get_all("sec-fetch-site");
     if headers.get_all("x-riauth-portal").iter().count() != 1
@@ -994,10 +994,10 @@ async fn check_client(
     input: std::result::Result<Json<NewClient>, JsonRejection>,
 ) -> Result<Json<Value>> {
     let token = writer(&app, &headers)?;
-    // The wizard shows this text, so a draft riAuth cannot read is explained, not a bare 422.
+    // The wizard shows this text, so a draft Auth by Rhein Industries cannot read is explained, not a bare 422.
     let Json(input) = input.map_err(|rejection| {
         Error::bad(format!(
-            "riAuth couldn't read this configuration: {}",
+            "Auth by Rhein Industries couldn't read this configuration: {}",
             rejection.body_text()
         ))
     })?;

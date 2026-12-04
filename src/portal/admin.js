@@ -115,13 +115,13 @@
     const override = overrides[error.status];
     const text = typeof override === "function" ? override(error) : override;
     if (text) return text;
-    if (error.status === 0) return "riAuth didn't answer, so the change may or may not have been saved. Trying again reuses the same request key, so it is applied at most once.";
+    if (error.status === 0) return "Auth by Rhein Industries didn't answer, so the change may or may not have been saved. Trying again reuses the same request key, so it is applied at most once.";
     if (revisionConflict(error)) return CONFLICT;
     if (error.status === 403) return "Your account isn't allowed to make this change.";
     if (error.status === 404) return "This item no longer exists. Someone may have removed it; reload to see the current state.";
     if (error.status === 429) return "Too many requests from this network. Wait a minute, then try again.";
-    if (error.status >= 500) return "riAuth reported a server error. Reload to check whether the change was saved before trying again.";
-    return error.message || "riAuth rejected this change.";
+    if (error.status >= 500) return "Auth by Rhein Industries reported a server error. Reload to check whether the change was saved before trying again.";
+    return error.message || "Auth by Rhein Industries rejected this change.";
   }
   function showError(target, error, overrides) {
     target.replaceChildren(explain(error, overrides));
@@ -199,9 +199,9 @@
     forget();
     const who = data.me && data.me.user ? data.me.user.username : null;
     const content = {
-      signin: ["i-lock", "Sign in to administer riAuth", "Your session ended or this browser isn't signed in. Sign in on your applications page with an administrator account, then come back to this page.", "Go to sign-in", false],
+      signin: ["i-lock", "Sign in to administer Auth by Rhein Industries", "Your session ended or this browser isn't signed in. Sign in on your applications page with an administrator account, then come back to this page.", "Go to sign-in", false],
       forbidden: ["i-shield", "Administrator access required", `${who ? `You're signed in as ${who}, which isn't an administrator.` : "This account isn't an administrator."} Ask an administrator for access, or sign in with another account.`, "Your applications", false],
-      offline: ["i-cloud", "We couldn't reach riAuth", "Nothing was changed. Check the connection, then try again.", "Your applications", true],
+      offline: ["i-cloud", "We couldn't reach Auth by Rhein Industries", "Nothing was changed. Check the connection, then try again.", "Your applications", true],
     }[kind];
     $("gate-icon").firstElementChild.setAttribute("href", `#${content[0]}`);
     $("gate-title").textContent = content[1]; $("gate-text").textContent = content[2];
@@ -352,7 +352,7 @@
     if (content.crumb) crumbs.push(icon("chevron"), h("strong", { "aria-current": "page" }, content.crumb));
     else crumbs[0] = h("strong", { "aria-current": "page" }, SECTIONS[section]);
     $("breadcrumb").replaceChildren(h("span", {}, "Administration"), icon("chevron"), ...crumbs);
-    document.title = `${content.crumb || SECTIONS[section]} · riAuth administration`;
+    document.title = `${content.crumb || SECTIONS[section]} · Auth by Rhein Industries administration`;
     screen("view"); RiAuthCapabilities.apply(view);
     if (options.focus) { const heading = view.querySelector("h1"); if (heading) heading.focus(); announce(document.title); }
   }
@@ -528,7 +528,7 @@
         description: "Sign-in connections for your apps and services. Groups and MFA set here decide who can sign in.",
         action: link(hash("applications", "new"), "New application", { class: "button primary" }),
         caption: "Applications", rows, filter: (c) => `${c.name} ${c.client_id}`,
-        empty: "No applications yet. Create one to connect an app to riAuth.",
+        empty: "No applications yet. Create one to connect an app to Auth by Rhein Industries.",
         columns: [
           { label: "Application", cell: (c) => h("span", { class: "cell-title" }, link(hash("applications", c.client_id), c.name), h("small", {}, c.client_id)) },
           { label: "Type", cell: kind },
@@ -674,13 +674,13 @@
     if (row.type === "literal") { try { source.value = JSON.parse(row.value); } catch { source.value = row.value; } }
     return { scope: row.scope, claim: row.claim.trim(), source };
   }
-  // Names the row at fault before riAuth's own check, which reports only that one is invalid.
+  // Names the row at fault before Auth by Rhein Industries' own check, which reports only that one is invalid.
   function checkMappings(rows, scopes) {
     const seen = new Set();
     rows.forEach((row, index) => {
       const claim = row.claim.trim(), where = `Custom claim ${index + 1}`;
       if (!claim) throw invalid(`${where}: enter a claim name.`);
-      if (PROTECTED_CLAIMS.includes(claim)) throw invalid(`${where}: riAuth sets ${claim} itself, so it can't be mapped.`);
+      if (PROTECTED_CLAIMS.includes(claim)) throw invalid(`${where}: Auth by Rhein Industries sets ${claim} itself, so it can't be mapped.`);
       if (seen.has(claim)) throw invalid(`${where}: ${claim} is mapped twice.`);
       seen.add(claim);
       if (!scopes.includes(row.scope)) throw invalid(`${where}: choose a scope this application allows.`);
@@ -726,7 +726,7 @@
     claims_in_access_token: checked(form, `${prefix}-access-claims`),
     userinfo_only: checked(form, `${prefix}-userinfo-only`),
   });
-  // Mirrors validate_client so each line's problem is named; riAuth still decides.
+  // Mirrors validate_client so each line's problem is named; Auth by Rhein Industries still decides.
   function uriProblem(uri, native, kind = "redirect") {
     let url;
     try { url = new URL(uri); } catch { return "isn't a complete URL"; }
@@ -793,7 +793,7 @@
       connection.redirect_uris.length ? `OIDC_REDIRECT_URI=${quote(connection.redirect_uris[0])}` : null, `OIDC_SCOPES=${quote(connection.scopes.join(" "))}`].filter(Boolean).join("\n");
     return h("div", { class: "snippet" }, h("div", { class: "section-heading" }, h("h3", {}, "POSIX shell environment assignments"), copyButton(text, "shell environment assignments")), h("pre", { class: "settings-json" }, text));
   }
-  // riAuth's findings plus one only the browser can make: whether the issuer's discovery
+  // The Auth by Rhein Industries findings plus one only the browser can make: whether the issuer's discovery
   // document is served here. connect-src 'self' limits that to this origin.
   async function diagnose(clientId) {
     const report = await api("GET", `admin/clients/${seg(clientId)}/diagnostics`);
@@ -809,7 +809,7 @@
         report.checks.push({ level: "error", title: "Discovery document unreachable", detail: `${url.href} didn't answer from your browser.` });
       }
     } else {
-      report.checks.push({ level: "info", title: "Discovery checked from riAuth only", detail: `The issuer is on another origin. Open ${url.href} from the app's network to confirm it is reachable.` });
+      report.checks.push({ level: "info", title: "Discovery checked from Auth by Rhein Industries only", detail: `The issuer is on another origin. Open ${url.href} from the app's network to confirm it is reachable.` });
     }
     return report;
   }
@@ -898,7 +898,7 @@
         || !report.scope_decisions || Array.isArray(report.scope_decisions) || typeof report.scope_decisions !== "object"
         || Object.values(report.scope_decisions).some((codes) => !Array.isArray(codes) || codes.some((code) => typeof code !== "string"))
         || !Number.isSafeInteger(report.revision) || typeof report.dependency_revision !== "string" || !report.dependency_revision) {
-        throw new ApiError(502, "invalid_response", "riAuth returned an invalid policy simulation.");
+        throw new ApiError(502, "invalid_response", "Auth by Rhein Industries returned an invalid policy simulation.");
       }
       const labels = { allow: "Allowed by policy under these assumptions", deny: "Denied by policy", needs_live_proof: "Needs live proof before a decision" };
       const reasons = [
@@ -914,11 +914,11 @@
         h("p", { class: "field-hint policy-simulation-revision" }, "Configuration revision ", h("code", {}, String(report.revision)),
           "; dependency fingerprint ", h("code", {}, report.dependency_revision), "."));
     }, {
-      0: "riAuth did not answer. No policy decision was returned; retry the simulation.",
+      0: "Auth by Rhein Industries did not answer. No policy decision was returned; retry the simulation.",
       403: "This simulation needs read permission for the application, person, policy groups, and any assumed source. No result was returned.",
       404: "A selected item is unavailable. Refresh the page and review the inputs; no result was returned.",
-      500: "riAuth could not complete the policy simulation. No result was returned.",
-      502: "riAuth could not return a valid policy decision. No result was shown.",
+      500: "Auth by Rhein Industries could not complete the policy simulation. No result was returned.",
+      502: "Auth by Rhein Industries could not return a valid policy decision. No result was shown.",
       503: "Policy simulation is temporarily unavailable. No result was returned.",
       504: "Policy simulation timed out. No result was returned.",
     }, "Simulating…");
@@ -944,9 +944,9 @@
     ["offline_access", "Stay signed in", "refresh tokens (offline_access)"],
   ];
   const AUTH = {
-    client_secret_basic: ["Client secret in the Authorization header", "Recommended. riAuth generates the secret and shows it once."],
+    client_secret_basic: ["Client secret in the Authorization header", "Recommended. Auth by Rhein Industries generates the secret and shows it once."],
     client_secret_post: ["Client secret in the request body", "For libraries that can't send HTTP Basic authentication."],
-    private_key_jwt: ["Private key JWT", "The app signs each token request with its own key. riAuth keeps only the public key, so there's no shared secret."],
+    private_key_jwt: ["Private key JWT", "The app signs each token request with its own key. Auth by Rhein Industries keeps only the public key, so there's no shared secret."],
   };
   const REDIRECT_EXAMPLES = { web: "https://app.example.com/auth/callback", spa: "https://app.example.com/callback", native: "com.example.app:/oauth/callback" };
   function freshDraft() {
@@ -1030,7 +1030,7 @@
         origins.value = next.join("\n"); originCheck.draw(); announce(next.length ? `Allowed origins: ${next.join(", ")}` : "Enter a redirect URI first");
       } }, "Use the callback origins");
       const redirectHint = { web: "One per line: the exact callback addresses of your server. HTTPS, or HTTP on localhost for development.", spa: "One per line: the exact page addresses the browser returns to.", native: "One per line: a reverse-domain scheme like com.example.app:/callback, or http://127.0.0.1/callback (any port is accepted)." }[d.type];
-      const originHint = d.type === "spa" ? "Required for single-page apps: the token endpoint answers only these origins from a browser." : "Only needed if code in the browser calls riAuth's token or userinfo endpoints directly.";
+      const originHint = d.type === "spa" ? "Required for single-page apps: the token endpoint answers only these origins from a browser." : "Only needed if code in the browser calls the Auth by Rhein Industries token or userinfo endpoints directly.";
       return [card("Callbacks",
           h("div", { class: "field" }, h("label", { for: "wiz-redirects" }, "Redirect URIs"), redirects, h("p", { class: "field-hint" }, redirectHint), redirectCheck.node),
           h("div", { class: "field" }, h("label", { for: "wiz-logout" }, "After sign-out, return to"), logout, h("p", { class: "field-hint" }, "Optional. Addresses the app may send people to after signing out."), logoutCheck.node)),
@@ -1089,7 +1089,7 @@
         row("Name", body.name), row("Client ID", h("code", {}, body.client_id)), row("Type", TYPES[d.type][0]),
         service ? null : row("Redirect URIs", list(body.redirect_uris, "None")),
         service ? null : row("Allowed origins", list(body.settings.origins, "None")),
-        service ? null : row("After sign-out", list(body.settings.post_logout_redirect_uris, "riAuth's signed-out page")),
+        service ? null : row("After sign-out", list(body.settings.post_logout_redirect_uris, "the Auth by Rhein Industries signed-out page")),
         service ? null : row("Access", body.allowed_groups.length ? body.allowed_groups.join(", ") : "Anyone with an account"),
         service ? null : row("MFA", body.require_mfa ? "Required" : "Not required"),
         row("Scopes", list(body.scopes, "None")),
@@ -1097,7 +1097,7 @@
       const checked = d.checked;
       return [summary,
         checked ? card("What the app receives", claimsPreview(checked.claims)) : null,
-        checked ? card("Checks", h("p", { class: "field-hint" }, "riAuth checked this configuration with the same rules as creating it."), checkList(checked.checks)) : null];
+        checked ? card("Checks", h("p", { class: "field-hint" }, "Auth by Rhein Industries checked this configuration with the same rules as creating it."), checkList(checked.checks)) : null];
     },
   };
   // Reads the current step's inputs into the draft. Leaving a step backwards keeps partial
@@ -1131,7 +1131,7 @@
       if (!d.id) throw invalid("Enter a client ID.");
     } else if (stepKey === "urls") {
       const redirects = lines(d.redirects);
-      if (!redirects.length) throw invalid("Enter at least one redirect URI: riAuth only sends people back to registered callbacks.");
+      if (!redirects.length) throw invalid("Enter at least one redirect URI: Auth by Rhein Industries only sends people back to registered callbacks.");
       for (const [kind, values] of [["redirect", redirects], ["origin", lines(d.origins)], ["logout", lines(d.logout)]]) {
         for (const uri of values) {
           const problem = uriProblem(uri, d.type === "native", kind);
@@ -1151,7 +1151,7 @@
     return h("ol", { class: "wizard-steps" }, steps.map(([key, title], index) => {
       const state = index === d.step ? "current" : index < d.step ? "done" : "todo";
       const label = h("span", { class: "step-label" }, h("span", { class: "step-number", "aria-hidden": "true" }, String(index + 1)), title);
-      // Only completed steps are links: moving forward always goes through riAuth's check.
+      // Only completed steps are links: moving forward always goes through the Auth by Rhein Industries check.
       const content = index < d.step
         ? h("button", { class: "step-link", type: "button", "data-step": String(index) }, label, h("span", { class: "sr-only" }, " (completed)"))
         : label;
@@ -1191,7 +1191,7 @@
       bindForm(form, async () => {
         readStep(stepKey, form, d);
         localCheck(stepKey, d);
-        // Continue asks riAuth to check the draft as a create would, without a write, on the
+        // Continue asks Auth by Rhein Industries to check the draft as a create would, without a write, on the
         // fields collected so far.
         const preflight = preflightBody(d);
         try {
@@ -1208,7 +1208,7 @@
         403: "Your account isn't allowed to create this application.",
       }, "Checking…");
     }
-    return { crumb: "New application", node: h("div", {}, heading("APPLICATIONS", "Set up an application", "Connect an app to riAuth step by step. Each step is checked by riAuth before you continue; nothing is created until you confirm."), stepper, form) };
+    return { crumb: "New application", node: h("div", {}, heading("APPLICATIONS", "Set up an application", "Connect an app to Auth by Rhein Industries step by step. Each step is checked by Auth by Rhein Industries before you continue; nothing is created until you confirm."), stepper, form) };
   }
   // After Create: what the app needs, with the secret shown only until this page is left.
   function created(d) {
@@ -1218,7 +1218,7 @@
     const connection = d.created.connection;
     const node = h("div", {},
       heading("APPLICATIONS", `Connect ${client.name}`, "The application exists now. Configure the app with these values, then check the connection."),
-      secret ? h("p", { class: "notice warn-notice", role: "note" }, "Copy the client secret now. riAuth stores only a hash, and this page erases it as soon as you switch to another tab or window. A lost secret can only be replaced by rotating.") : null,
+      secret ? h("p", { class: "notice warn-notice", role: "note" }, "Copy the client secret now. Auth by Rhein Industries stores only a hash, and this page erases it as soon as you switch to another tab or window. A lost secret can only be replaced by rotating.") : null,
       d.created.discarded ? h("p", { class: "notice warn-notice", role: "note" }, "The client secret was erased when this page lost focus. If it wasn't copied, rotate it on the application's page.") : null,
       h("div", { class: "detail-grid" },
         h("div", { class: "admin-form" },
@@ -1234,8 +1234,8 @@
   function remoteOutcome(row) {
     if (row.uncertain || row.delivery_state === "ambiguous") return ["Ambiguous", "warn", "A request may have reached the target. Its effect is unknown."];
     if (row.status === "dismissed" || row.dismissal) return ["Not confirmed", "warn", "Further attempts were waived. Dismissal does not confirm remote deactivation."];
-    if (row.delivery_state === "resolved") return ["Operator attested", "info", "An operator recorded an observation. riAuth did not verify completion."];
-    if (row.status === "delivered" && row.delivery_state === "succeeded") return ["Confirmed inactive", "ok", "riAuth verified the linked account was inactive at completion. This is a retained result, not a live check."];
+    if (row.delivery_state === "resolved") return ["Operator attested", "info", "An operator recorded an observation. Auth by Rhein Industries did not verify completion."];
+    if (row.status === "delivered" && row.delivery_state === "succeeded") return ["Confirmed inactive", "ok", "Auth by Rhein Industries verified the linked account was inactive at completion. This is a retained result, not a live check."];
     if (row.status === "running") return ["Leased · unconfirmed", "info", "A worker claimed this request. A lease, including an expired lease awaiting settlement, does not confirm delivery."];
     if (row.status === "pending") return row.hold
       ? ["Held · unconfirmed", "warn", "The intent is retained and waiting for its hold to clear."]
@@ -1250,7 +1250,7 @@
   }
   function localBadge(row) {
     const user = userById(row.user_id);
-    return user ? badge(user.enabled ? "Enabled now" : "Disabled in riAuth", user.enabled ? "warn" : "ok") : badge("Current state unavailable", "muted");
+    return user ? badge(user.enabled ? "Enabled now" : "Disabled in Auth by Rhein Industries", user.enabled ? "warn" : "ok") : badge("Current state unavailable", "muted");
   }
   const deliveryName = (row) => { const user = userById(row.user_id); return user ? personName(user) : row.username; };
   function deliverySnapshot() {
@@ -1275,7 +1275,7 @@
   function personDeliveries(user) {
     const rows = data.deliveries.filter((row) => row.user_id === user.id);
     return card("Downstream delivery",
-      h("p", { class: "field-hint" }, "Disabling access in riAuth records separate deactivation requests for linked downstream accounts."),
+      h("p", { class: "field-hint" }, "Disabling access in Auth by Rhein Industries records separate deactivation requests for linked downstream accounts."),
       rows.length ? h("ul", { class: "plain-list delivery-links" }, rows.map((row) => h("li", {},
         link(hash("deliveries", row.id), row.target), remoteBadges(row))))
         : h("p", { class: "field-hint" }, "No visible retained requests for this person. Remote completion is not established."),
@@ -1326,7 +1326,7 @@
       deliverySnapshot(),
       h("div", { class: "delivery-summary" },
         card("Local revocation", localBadge(row),
-          h("p", { class: "field-hint" }, "This downstream intent was recorded with local account revocation. The current riAuth account state above may have changed since then."),
+          h("p", { class: "field-hint" }, "This downstream intent was recorded with local account revocation. The current Auth by Rhein Industries account state above may have changed since then."),
           facts([["Person", user ? link(hash("people", user.username), user.username) : "Unavailable"], ["Recorded", when(row.created_at)], ["Disable epoch", row.epoch]])),
         card("Remote delivery", remoteBadges(row), h("p", { class: "field-hint" }, remoteOutcome(row)[2]),
           facts([["Worker status", row.status], ["Completion verified", row.status === "delivered" && row.delivery_state === "succeeded" && !row.uncertain && !waiver ? (row.delivered_at ? when(row.delivered_at) : "Timestamp unavailable") : "Not confirmed"], ["Retained observation", outcome]]))),
@@ -1354,7 +1354,7 @@
     if (invitation.status === "blocked") return "The link can't be accepted: whoever sent it can no longer invite this person, or a group it adds was removed. Send a new link to replace it.";
     return "The link was revoked, has expired, or the account changed after it was sent.";
   }
-  // Queued and sent describe riAuth's outbox and the mail server, never the inbox.
+  // Queued and sent describe the Auth by Rhein Industries outbox and the mail server, never the inbox.
   function deliveryState(invitation) {
     const delivery = invitation.delivery;
     // Only the current link's message is tracked; an ended link has none to report.
@@ -1460,7 +1460,7 @@
     watchInvitations(true);
     return {
       node: listView({
-        eyebrow: "PEOPLE", title: "People", description: "Accounts that can sign in to riAuth and the applications it protects.",
+        eyebrow: "PEOPLE", title: "People", description: "Accounts that can sign in to Auth by Rhein Industries and the applications it protects.",
         action: link(hash("people", "new"), "New person", { class: "button primary" }),
         caption: "People", rows, filter: (u) => `${u.display_name} ${u.username} ${u.email || ""}`,
         empty: "No people yet.", before: invitations(),
@@ -1486,8 +1486,8 @@
         field("Email", h("input", { id: "person-email", type: "email", maxlength: "320", spellcheck: "false", value: user.email || "" })),
         check("person-verified", "Email address verified", user.email_verified, "A changed address is saved unverified; they confirm it themselves.")),
       card("Access",
-        check("person-enabled", "Account enabled", user.enabled, self ? "Disabling your own account signs you out of this page." : invitation ? "Accepting the invitation enables the account. Enabling it here stops the invitation link from working." : "Disabling revokes access in riAuth. Linked downstream accounts deactivate separately; check Delivery outcomes."),
-        check("person-admin", "Administrator", user.admin, self ? "Removing your own administrator role ends your access to this page. riAuth keeps at least one enabled administrator." : "Administrators manage everything on these pages.")),
+        check("person-enabled", "Account enabled", user.enabled, self ? "Disabling your own account signs you out of this page." : invitation ? "Accepting the invitation enables the account. Enabling it here stops the invitation link from working." : "Disabling revokes access in Auth by Rhein Industries. Linked downstream accounts deactivate separately; check Delivery outcomes."),
+        check("person-admin", "Administrator", user.admin, self ? "Removing your own administrator role ends your access to this page. Auth by Rhein Industries keeps at least one enabled administrator." : "Administrators manage everything on these pages.")),
       actions(h("button", { class: "button primary", type: "submit" }, "Save changes"), link(hash("people"), "Cancel", { class: "button secondary" })));
     bindForm(form, async (key) => {
       const patch = {};
@@ -1503,7 +1503,7 @@
       if (!Object.keys(patch).length) throw invalid("There are no changes to save.");
       await api("PATCH", `admin/users/${seg(user.username)}`, patch, { revision: data.revision, key });
       await saved(`Saved ${personName({ ...user, ...patch })}.`);
-    }, { 409: (error) => /last enabled administrator/i.test(error.message) ? "riAuth needs at least one enabled administrator, so this change was not saved." : undefined });
+    }, { 409: (error) => /last enabled administrator/i.test(error.message) ? "Auth by Rhein Industries needs at least one enabled administrator, so this change was not saved." : undefined });
     // Editing the address clears and locks the verified box until it matches the stored one.
     const emailInput = form.querySelector("#person-email"), verifiedBox = form.querySelector("#person-verified");
     emailInput.addEventListener("input", () => {
@@ -1540,7 +1540,7 @@
         h("dt", {}, "Delivery"), h("dd", {}, inviteDelivery(invitation)),
         h("dt", {}, "Adds groups"), h("dd", {}, invitation.groups.length ? invitation.groups.join(", ") : "None"),
         h("dt", {}, "Invited by"), h("dd", {}, invitation.invited_by ? actorName(invitation.invited_by) : "—")),
-      h("p", { class: "field-hint" }, "Queued means the message is in riAuth's outbox; accepted by the mail server doesn't confirm it reached the inbox."),
+      h("p", { class: "field-hint" }, "Queued means the message is in the Auth by Rhein Industries outbox; accepted by the mail server doesn't confirm it reached the inbox."),
       invitation.status === "inactive" ? null : h("div", { class: "stack" }, h("button", { class: "button secondary", type: "button", onclick: () => revokeInvitation(invitation) }, "Revoke invitation")),
       reissueForm(user, invitation)) : null;
     if (invitation) watchInvitations(true);
@@ -1560,7 +1560,7 @@
     const passkeyFields = h("div", { hidden: true },
       field("Primary passkey name", h("input", { id: "new-primary-passkey", maxlength: "200", autocomplete: "off", value: "Primary device" })),
       field("Backup passkey name", h("input", { id: "new-backup-passkey", maxlength: "200", autocomplete: "off", value: "Backup security key" })),
-      h("p", { class: "notice" }, "Enroll two different passkeys. Use a separate device or security key for the backup. riAuth can verify distinct credentials, but cannot prove that synced passkeys are stored independently."));
+      h("p", { class: "notice" }, "Enroll two different passkeys. Use a separate device or security key for the backup. Auth by Rhein Industries can verify distinct credentials, but cannot prove that synced passkeys are stored independently."));
     const passwordField = field("Initial password", h("input", { id: "new-password", type: "password", maxlength: "1024", required: true, autocomplete: "new-password" }), "Share it through a secure channel. They can add a passkey after signing in.");
     const cancelEnrollment = h("button", { class: "button secondary", type: "button", hidden: true }, "Cancel passkey enrollment");
     // Without configured email delivery the server refuses invitations, so only the
@@ -1688,7 +1688,7 @@
     } catch (error) {
       if (error.status === 401) { gate("signin"); return; }
       button.disabled = false; button.removeAttribute("aria-busy");
-      toast(explain(error, { 0: "riAuth didn't answer, so the membership may or may not have changed. Try the same selection again to apply it at most once, or reload to see the current members." }));
+      toast(explain(error, { 0: "Auth by Rhein Industries didn't answer, so the membership may or may not have changed. Try the same selection again to apply it at most once, or reload to see the current members." }));
     }
   }
   function addTo(id, label, options, onAdd) {

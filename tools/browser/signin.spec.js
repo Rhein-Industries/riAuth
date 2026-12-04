@@ -147,9 +147,9 @@ async function signedInAsBob(page) {
   await callback(page, request);
 }
 const ssoCookie = async (context) => (await context.cookies()).find((c) => /riauth_sso$/.test(c.name));
-const scopes = ['Confirm your riAuth identity', 'See your email address', 'See your name and username'];
+const scopes = ['Confirm your Auth by Rhein Industries identity', 'See your email address', 'See your name and username'];
 const consentScopes = async (page) => (await page.locator('#consent-scopes li').allTextContents()).sort();
-// riAuth's uniform answer to a wrong password, code, unknown user or locked account.
+// The Auth by Rhein Industries uniform answer to a wrong password, code, unknown user or locked account.
 const INVALID = 'Check your username, password and code. After several failed attempts, sign-in pauses for 15 minutes.';
 
 test('numeric OTP input validates before submitting, preserves pasted zeroes and separates recovery codes', async ({ page, browserName }) => {
@@ -286,10 +286,10 @@ test('OIDC sign-in with password and TOTP, consent, callback and silent return',
   await expect(page.locator('#signin-title')).toHaveText('Sign in to continue to Consent Test App');
   await expect(page.locator('#signin-app-host')).toHaveText("You'll return to localhost");
   await expect(page.locator('#signin-expiry')).toHaveText(/^This request expires at /);
-  await expect(page).toHaveTitle('Sign in to Consent Test App · riAuth');
+  await expect(page).toHaveTitle('Sign in to Consent Test App · Auth by Rhein Industries');
   await signIn(page, user, totp(user.totp_secret));
   await screen(page, 'consent');
-  await expect(page.locator('#consent-title')).toHaveText('Consent Test App wants to use your riAuth account');
+  await expect(page.locator('#consent-title')).toHaveText('Consent Test App wants to use your Auth by Rhein Industries account');
   await expect(page.locator('#consent-title')).toBeFocused();
   await expect(page.locator('#consent-account')).toHaveText('Signed in as Tess Three (@totp3)');
   expect(await consentScopes(page)).toEqual(scopes);
@@ -422,9 +422,9 @@ test('RP logout confirmation signs this browser out', async ({ page, context }) 
   const signedOut = atRelyingParty('/signed-out');
   await page.goto(logout('stay'));
   await screen(page, 'logout');
-  await expect(page.locator('#logout-title')).toHaveText('Sign out of riAuth?');
+  await expect(page.locator('#logout-title')).toHaveText('Sign out of Auth by Rhein Industries?');
   await expect(page.locator('#logout-title')).toBeFocused();
-  await expect(page.locator('#logout-text')).toHaveText("You're signed in as Bob Example. This signs you out of all applications that use riAuth in this browser.");
+  await expect(page.locator('#logout-text')).toHaveText("You're signed in as Bob Example. This signs you out of all applications that use Auth by Rhein Industries in this browser.");
   await expect(page.locator('#logout-account')).toHaveText('Signed in as Bob Example (@bob)');
   await axe(page);
   // Staying signed in keeps the session: the next request is silent.
@@ -571,7 +571,7 @@ test('state polling survives a 503', async ({ page }) => {
   await page.route(/\/oauth\/resume\/[0-9a-f-]{36}\/state$/, (route) => {
     if (failNext <= 0) return route.continue();
     failNext -= 1; failed += 1;
-    return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'temporarily_unavailable', error_description: 'riAuth is busy' }) });
+    return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'temporarily_unavailable', error_description: 'Auth by Rhein Industries is busy' }) });
   });
   // One 503 on load is retried inside the same fetch.
   await page.goto(request.url);
@@ -677,7 +677,7 @@ test('empty interaction credentials identify missing fields without a request', 
 });
 
 // Double-click-jacking: a cross-site page opens a popup over its own tab, moves that tab to
-// a riAuth decision screen and closes the popup on the first click of a double-click, so the
+// an Auth by Rhein Industries decision screen and closes the popup on the first click of a double-click, so the
 // second click lands on the decision. The page is never framed, so frame-ancestors cannot
 // help; decision buttons ignore clicks for a moment after the window is shown or focused.
 test('decision buttons ignore a click right after the window regains focus', async ({ page, context }) => {

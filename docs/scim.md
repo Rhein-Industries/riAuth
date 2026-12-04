@@ -42,7 +42,7 @@ The [inbound SCIM recipe](recipes/platform-inbound-scim.md) names `scim_http_pro
 
 ## Outbound provisioning
 
-Before delivery, an operator with `provisioner.sync` on `provisioner/payroll` can send an authenticated, empty `POST /api/provisioning/targets/payroll/test-connection` to riAuth (use the saved operator bearer; no `If-Match` or `Idempotency-Key` is required). The server uses only that configured target's URL, CA and private static/OAuth credential and requests `Users?startIndex=1&count=1`; it accepts a valid partial first page without following it. HTTP 200 returns `connected`, `checked_at`, fixed `component`, `safety: "no_scim_writes"` and `next_action`, plus fixed `error` on a failed check; authorization refusal remains a refusal after an in-flight reply. A failure advises `check_scim_configuration` or `check_scim_credential_and_users_access`: inspect the server configuration/private credential and the peer's TLS, token grant and Users-read authority before trying again. This uses the existing shared connector/target budget and may update existing OAuth cache/freshness metadata and admission bookkeeping; it creates no connection receipt, plan, delivery job, link or identity change. A readable file or successful local plan does not prove connectivity, and a passing probe proves neither a full crawl, Groups/filter/write support, mapping correctness nor remote delivery. Replace private credential files on the server under their existing permissions to rotate them; the next probe rereads them. No credential, path, target URL or returned user data is accepted from or disclosed to the caller.
+Before delivery, an operator with `provisioner.sync` on `provisioner/payroll` can send an authenticated, empty `POST /api/provisioning/targets/payroll/test-connection` to Auth by Rhein Industries (use the saved operator bearer; no `If-Match` or `Idempotency-Key` is required). The server uses only that configured target's URL, CA and private static/OAuth credential and requests `Users?startIndex=1&count=1`; it accepts a valid partial first page without following it. HTTP 200 returns `connected`, `checked_at`, fixed `component`, `safety: "no_scim_writes"` and `next_action`, plus fixed `error` on a failed check; authorization refusal remains a refusal after an in-flight reply. A failure advises `check_scim_configuration` or `check_scim_credential_and_users_access`: inspect the server configuration/private credential and the peer's TLS, token grant and Users-read authority before trying again. This uses the existing shared connector/target budget and may update existing OAuth cache/freshness metadata and admission bookkeeping; it creates no connection receipt, plan, delivery job, link or identity change. A readable file or successful local plan does not prove connectivity, and a passing probe proves neither a full crawl, Groups/filter/write support, mapping correctness nor remote delivery. Replace private credential files on the server under their existing permissions to rotate them; the next probe rereads them. No credential, path, target URL or returned user data is accepted from or disclosed to the caller.
 
 Server-configured targets can receive selected users and optional groups through agent-reviewed, immutable plans:
 
@@ -116,7 +116,7 @@ for other targets. Plans saved before this binding must be replanned before appl
 
 This profile requires an authenticated SCIM endpoint with `externalId eq` filtering, Users/Groups creation, PATCH and ETags for conditional updates. A successful empty `204 No Content` PATCH is read back and verified before the job advances. Responses, redirects and request duration are bounded; all non-loopback endpoints require verified HTTPS. The selected population is limited to 2000 users. Including historical links and groups, a plan is limited to 2064 resources and 2 MiB serialized size; the retained plan store is limited to 32 plans and 16 MiB. Completed and stale jobs retain their progress and error summary without the resource bodies; at most 64 jobs and 32 MiB of job records are retained, with the oldest terminal records removed when capacity is needed. If the remote external ID is ambiguous, a linked remote ID changes, or a linked account disappears, the worker stops that item for review. Local configuration or agent-authority changes mark an in-progress plan stale, including partial progress. Inconsistent filtered page totals/metadata never dispatch a write. Membership replacement, and accepting a group as already up to date while it has reviewed managed or desired members, requires a complete explicit member array with bounded unique IDs (an omitted, `null` or `membersNextLink`-paginated `members` field is rejected, not treated as empty), and refuses to remove remote members outside the reviewed previous managed snapshot. Missing or malformed active state cannot authorize a disable. Resolve incomplete data or unexpected remote drift before replanning.
 
-The job sends stable idempotency keys and checks for an existing external ID before creating an account. External delivery is **at least once**, not a transaction spanning both systems. For guaranteed duplicate suppression after an ambiguous POST, the target must honor idempotency keys or enforce the external ID's uniqueness. A target that cannot supply those guarantees needs an adapter or operator reconciliation; riAuth does not silently treat such delivery as exactly once. After a stale or partially applied job, inspect remote state and create a new plan.
+The job sends stable idempotency keys and checks for an existing external ID before creating an account. External delivery is **at least once**, not a transaction spanning both systems. For guaranteed duplicate suppression after an ambiguous POST, the target must honor idempotency keys or enforce the external ID's uniqueness. A target that cannot supply those guarantees needs an adapter or operator reconciliation; Auth by Rhein Industries does not silently treat such delivery as exactly once. After a stale or partially applied job, inspect remote state and create a new plan.
 
 ### Delivery outcomes
 
@@ -154,7 +154,7 @@ the hold persists until [audited dispatch recovery](#recovering-an-abandoned-dis
 records external quiescence. There is no time-only force-clear. Stop pre-fence worker
 versions before upgrading; mixed-version workers cannot enforce this protocol.
 
-Disabling or deleting a linked account records deactivation intent for each target; see [offboarding deactivation](#offboarding-deactivation). Provisioning tests exercise a second riAuth HTTP instance, conditional updates, preserved unmanaged attributes, groups, deactivation and permission revocation.
+Disabling or deleting a linked account records deactivation intent for each target; see [offboarding deactivation](#offboarding-deactivation). Provisioning tests exercise a second Auth by Rhein Industries HTTP instance, conditional updates, preserved unmanaged attributes, groups, deactivation and permission revocation.
 
 ## Offboarding deactivation
 
@@ -216,7 +216,7 @@ management API and CLI.
 #### Unlinked user Creates
 
 An initial user Create can commit at a provider while its response is lost.
-Before sending that Create, riAuth persists `unlinked_create` provenance under
+Before sending that Create, Auth by Rhein Industries persists `unlinked_create` provenance under
 the same durable dispatch fence: source job, immutable local user ID, target
 URL, external ID and request idempotency key. A disable or delete records an
 offboarding obligation from that provenance in the local revocation transaction,
@@ -284,7 +284,7 @@ or `succeeded`, and performs no remote request. Receipt replay rechecks current
 user readability. An explicit audited dismissal remains a waiver, preserves
 ambiguity, and does not authorize a replacement Create. If external settlement
 or complete remote discovery cannot be established, keep the obligation open
-or record that waiver; do not claim remote revocation. riAuth cannot verify
+or record that waiver; do not claim remote revocation. Auth by Rhein Industries cannot verify
 these external facts automatically. Already deleted source jobs or lost legacy
 local-user identity cannot be reconstructed from nothing and require external
 inventory review. Source and row retention can exhaust the existing job cap;
@@ -330,7 +330,7 @@ quiescence. It requires all of the following external work, recorded in evidence
 3. Read the pinned record again and submit its exact revision, reason and
    evidence with an idempotency key and both explicit attestations below.
 
-riAuth checks authority, identity readability, revision, expiry, pin state and
+Auth by Rhein Industries checks authority, identity readability, revision, expiry, pin state and
 the required attestations. It cannot independently verify that external workers
 and provider requests have been quiesced. If either fact cannot be established,
 keep the pin; do not attest it. Expiry only identifies a recovery candidate.
@@ -425,4 +425,4 @@ dismissed row; repeated enqueue for the same disable preserves it. A new disable
 epoch records a separate intent, and reviewed provisioning plans remain
 available for subsequent reconciliation.
 
-`riauth provision deactivations` (`GET /api/provisioning/deactivations`) lists the newest 1000 rows. Agents need `provisioner.read` on the target and `user.read` on the account. Delivery remains at least once: two overlapping attempts can each send the same disable, and a remote change made outside riAuth after delivery is not observed.
+`riauth provision deactivations` (`GET /api/provisioning/deactivations`) lists the newest 1000 rows. Agents need `provisioner.read` on the target and `user.read` on the account. Delivery remains at least once: two overlapping attempts can each send the same disable, and a remote change made outside Auth by Rhein Industries after delivery is not observed.

@@ -42,12 +42,12 @@ rows do not block.
 
 | `kind` | `id` | Classification | Reason | Action |
 | --- | --- | --- | --- | --- |
-| `passkey` | `*` | unsupported | WebAuthn credentials are bound to Authentik's hostname and are not exported | Users add passkeys in the riAuth portal after sign-in; plan this before moving require_mfa applications |
+| `passkey` | `*` | unsupported | WebAuthn credentials are bound to Authentik's hostname and are not exported | Users add passkeys in the Auth by Rhein Industries portal after sign-in; plan this before moving require_mfa applications |
 | `session` | `*` | unsupported | Live sessions, cookies and opaque access or refresh tokens are not imported | Users sign in again; plan relying-party sessions and offline token validators |
 | `totp` | `*` | manual | TOTP devices are not in the API export; only users listed in totp keep their factor | Supply TOTP references from an authorized offline export, or have users enroll again |
-| `credential` | `static_tokens` | unsupported | Authentik static recovery tokens are not in the API export, and riAuth accepts only recovery codes it issued | Users generate new recovery codes in riAuth after signing in |
-| `credential` | `authenticators` | unsupported | Duo, SMS, email and other Authentik authenticator devices are not exported and have no riAuth equivalent | Users enroll a passkey or TOTP factor in riAuth; plan this before moving require_mfa applications |
-| `credential` | `tokens` | unsupported | Authentik app passwords, API tokens and upstream tokens stored with source connections are not imported, and riAuth accepts only credentials it issued | Issue riAuth agent credentials for automation and replace app-password sign-ins before cutover |
+| `credential` | `static_tokens` | unsupported | Authentik static recovery tokens are not in the API export, and Auth by Rhein Industries accepts only recovery codes it issued | Users generate new recovery codes in Auth by Rhein Industries after signing in |
+| `credential` | `authenticators` | unsupported | Duo, SMS, email and other Authentik authenticator devices are not exported and have no Auth by Rhein Industries equivalent | Users enroll a passkey or TOTP factor in Auth by Rhein Industries; plan this before moving require_mfa applications |
+| `credential` | `tokens` | unsupported | Authentik app passwords, API tokens and upstream tokens stored with source connections are not imported, and Auth by Rhein Industries accepts only credentials it issued | Issue Auth by Rhein Industries agent credentials for automation and replace app-password sign-ins before cutover |
 
 One passkey finding, in the shape `report.json` uses:
 
@@ -58,7 +58,7 @@ One passkey finding, in the shape `report.json` uses:
   "classification": "unsupported",
   "blocking": false,
   "reason": "WebAuthn credentials are bound to Authentik's hostname and are not exported",
-  "action": "Users add passkeys in the riAuth portal after sign-in; plan this before moving require_mfa applications",
+  "action": "Users add passkeys in the Auth by Rhein Industries portal after sign-in; plan this before moving require_mfa applications",
   "blocker": null
 }
 ```
@@ -76,26 +76,26 @@ result of this page.
 
 | Situation | Verified product behavior | Decision before any notice |
 | --- | --- | --- |
-| Active local account, `passwords` entry with `hashed: true` | Preflight classifies `password` as convertible and does not read the hash. Apply accepts Django `pbkdf2_sha256` (1,000–2,000,000 iterations) and Argon2id/i v19 within the documented bounds. The first successful sign-in can rehash to riAuth's Argon2id, including a password shorter than 12 bytes. The fixture password `legacy` is six bytes and verifies. `password_matches` rejects a password longer than 1024 bytes. The account id stays. An invalid hash fails the whole apply. | Send [Imported password](#imported-password) only after apply succeeds for that username. Tell the person the password itself. An imported password can be shorter than 12 characters. Describe the hash as a private reference the operator supplied. |
+| Active local account, `passwords` entry with `hashed: true` | Preflight classifies `password` as convertible and does not read the hash. Apply accepts Django `pbkdf2_sha256` (1,000–2,000,000 iterations) and Argon2id/i v19 within the documented bounds. The first successful sign-in can rehash to the Auth by Rhein Industries Argon2id, including a password shorter than 12 bytes. The fixture password `legacy` is six bytes and verifies. `password_matches` rejects a password longer than 1024 bytes. The account id stays. An invalid hash fails the whole apply. | Send [Imported password](#imported-password) only after apply succeeds for that username. Tell the person the password itself. An imported password can be shorter than 12 characters. Describe the hash as a private reference the operator supplied. |
 | Active local account, password reference with `hashed` absent or false | Preflight classifies `password` as manual and non-blocking. Apply stores a new password from that private reference through `password_hash`, which requires 12–1024 bytes and otherwise returns "Passwords must be between 12 and 1024 bytes". The portal new-password fields use `minlength="12"` and `maxlength="1024"`. The Authentik password is not the value that was stored. | Deliver a 12–1024 byte password on the managed channel you already use for secrets. Send [New password](#new-password) without putting the password in the notice. |
 | Active local account, no `passwords` entry | Preflight classifies `password` as manual and blocking: "No password or password-hash reference was supplied." The account is left out of an applicable manifest until the bundle has a hash reference or a newly established password reference. This includes an Authentik passkey-only user, because that passkey has no import field. | Do not tell them they can sign in. Add the reference and convert again, or leave the account out. Invitation is a separate account flow; it is not the converter's remediation. |
 | External account whose carried `source_links` entry matches `user_source_connections` | The local password is disabled. Preflight does not block for the missing password. The user signs in through the reviewed source. | Send [Upstream sign-in](#upstream-sign-in). Rehearse that source. A passkey, session, or Authentik token still does not move with the link. |
 | Inactive Authentik account | The account is kept disabled, with the local password disabled, and the missing password does not block. | Send no sign-in notice. Reactivation needs a managed password reference or a verified source link, then another conversion. |
-| Username listed in `totp` | Preflight classifies that `totp` row as convertible and does not read the secret. Apply imports base32 or hex (16–64 bytes), SHA1/SHA256/SHA512, 6 or 8 digits, and a 15–120 second period. The current time step is marked spent. Recovery codes on the riAuth account are cleared. | Send [Imported authenticator app](#imported-authenticator-app) only after apply succeeds. The code visible at import time will fail until the next period. |
+| Username listed in `totp` | Preflight classifies that `totp` row as convertible and does not read the secret. Apply imports base32 or hex (16–64 bytes), SHA1/SHA256/SHA512, 6 or 8 digits, and a 15–120 second period. The current time step is marked spent. Recovery codes on the Auth by Rhein Industries account are cleared. | Send [Imported authenticator app](#imported-authenticator-app) only after apply succeeds. The code visible at import time will fail until the next period. |
 | Account with no `totp` entry | The `totp` `*` finding stays manual and non-blocking. No authenticator secret is created. | Send [Factors that stay in Authentik](#factors-that-stay-in-authentik). |
 | Passkeys, on every export | The `passkey` `*` finding is unsupported and non-blocking. Nothing in the bundle selects a passkey to move. | Send the passkey notice that matches the hostname decision below. |
-| Static recovery tokens, Duo, SMS, email codes, other authenticator devices, app passwords, API tokens, upstream tokens | The three `credential` findings are unsupported and non-blocking. riAuth recovery codes exist only after this service has an authenticator app, and only as codes it issues. | Send [Recovery](#recovery) and, for automation, replace tokens with riAuth agent credentials before cutover. |
-| Live Authentik sessions, cookies, opaque access and refresh tokens | The `session` `*` finding is unsupported. `old_tokens_and_sessions_imported` is false. riAuth does not read or end those Authentik sessions. | Send [Sessions](#sessions). Separately, plan each relying party's own session and any offline validator. That plan is not executed here. |
-| `require_mfa` client | Browser attach refuses the sign-in when `identity.mfa` is false and creates no session. An account that already has a passkey or authenticator app receives 403 `unmet_authentication_requirements` ("{client name} requires a passkey or an authenticator code."). An account with neither receives 403 `mfa_setup_required` ("{client name} requires a passkey or an authenticator code. Add a passkey in your applications portal first."). A passkey sign-in sets `mfa`. A password sign-in sets `mfa` only when an authenticator app is enrolled, after that sign-in consumes a current code or a riAuth recovery code. `authorize_identity` also forbids a later use of an identity whose `mfa` flag is false. | Move the application after each affected person has a working passkey or an imported or newly enrolled authenticator app, and has signed in with that factor. |
-| riAuth issuer hostname differs from Authentik | The WebAuthn RP ID is the issuer hostname. A passkey registered for the other hostname is not a credential for this issuer. | Send [Passkeys on a new address](#passkeys-on-a-new-address). |
-| The same hostname will be served by riAuth | A browser may still offer the Authentik passkey. riAuth answers `unknown_passkey`: "This passkey isn't registered with riAuth. Use another passkey or sign in with your password." The sign-in script does not call `PublicKeyCredential.signalUnknownCredential`, so the browser keeps the credential. | Send [Passkeys on the same address](#passkeys-on-the-same-address). Whether Authentik accepts that credential again after routing returns was not run. |
+| Static recovery tokens, Duo, SMS, email codes, other authenticator devices, app passwords, API tokens, upstream tokens | The three `credential` findings are unsupported and non-blocking. Auth by Rhein Industries recovery codes exist only after this service has an authenticator app, and only as codes it issues. | Send [Recovery](#recovery) and, for automation, replace tokens with Auth by Rhein Industries agent credentials before cutover. |
+| Live Authentik sessions, cookies, opaque access and refresh tokens | The `session` `*` finding is unsupported. `old_tokens_and_sessions_imported` is false. Auth by Rhein Industries does not read or end those Authentik sessions. | Send [Sessions](#sessions). Separately, plan each relying party's own session and any offline validator. That plan is not executed here. |
+| `require_mfa` client | Browser attach refuses the sign-in when `identity.mfa` is false and creates no session. An account that already has a passkey or authenticator app receives 403 `unmet_authentication_requirements` ("{client name} requires a passkey or an authenticator code."). An account with neither receives 403 `mfa_setup_required` ("{client name} requires a passkey or an authenticator code. Add a passkey in your applications portal first."). A passkey sign-in sets `mfa`. A password sign-in sets `mfa` only when an authenticator app is enrolled, after that sign-in consumes a current code or an Auth by Rhein Industries recovery code. `authorize_identity` also forbids a later use of an identity whose `mfa` flag is false. | Move the application after each affected person has a working passkey or an imported or newly enrolled authenticator app, and has signed in with that factor. |
+| Auth by Rhein Industries issuer hostname differs from Authentik | The WebAuthn RP ID is the issuer hostname. A passkey registered for the other hostname is not a credential for this issuer. | Send [Passkeys on a new address](#passkeys-on-a-new-address). |
+| The same hostname will be served by Auth by Rhein Industries | A browser may still offer the Authentik passkey. Auth by Rhein Industries answers `unknown_passkey`: "This passkey isn't registered with Auth by Rhein Industries. Use another passkey or sign in with your password." The sign-in script does not call `PublicKeyCredential.signalUnknownCredential`, so the browser keeps the credential. | Send [Passkeys on the same address](#passkeys-on-the-same-address). Whether Authentik accepts that credential again after routing returns was not run. |
 | Forgotten-password mail | Imported accounts copy the address and set `email_verified` false. **Forgot your password?** returns the same accepted response for every name and sends mail only for an enabled local-password account whose address is already verified, and only when mail is configured. Reset keeps passkeys and the authenticator app unless the account is marked credential-exposed; an exposed reset removes those factors. Either reset signs the account out and does not sign it back in. | Do not promise mail recovery on cutover day. Have the person verify the address after signing in. Send [Recovery](#recovery). A human administrator's plan apply does not by itself mark exposure. An agent apply of a password or TOTP does. Check that before promising that factors remain. |
-| Lost authenticator app or passkey | A riAuth recovery code works only when this service issued it and an authenticator app is still enrolled. `riauth user reset-mfa NAME` removes passkeys, the authenticator app, and recovery codes, then advances the epoch. It refuses an account with no local password. `riauth user passwd NAME` sets a new password, keeps factors, and also advances the epoch. Both require `--idempotency-key` and `--if-revision`. | Use reset only when the person must lose every factor. Send [Factors reset by an administrator](#factors-reset-by-an-administrator) after that command. Otherwise send [Recovery](#recovery). |
-| Adding or removing a passkey, or enabling, replacing, or removing the authenticator app | The change needs a sign-in from the last 300 seconds. When the account already has TOTP or a passkey, that sign-in must be an MFA session; a password-only session gets 403 `mfa_required` ("Sign in with your passkey or authenticator code first"). An imported authenticator app counts, so the first portal passkey needs that MFA sign-in. The first factor on an account with neither needs only the recent sign-in. The account epoch advances, existing riAuth sessions fail the epoch check, and logout is queued for RP sessions this service recorded. Back-channel logout is queued only where the client has a back-channel URI. The portal says adding or removing a passkey signs you out everywhere. | Include [Sessions](#sessions) with the enrollment notice. Renaming a passkey does not do this. Creating a new set of recovery codes does not do this. |
+| Lost authenticator app or passkey | An Auth by Rhein Industries recovery code works only when this service issued it and an authenticator app is still enrolled. `riauth user reset-mfa NAME` removes passkeys, the authenticator app, and recovery codes, then advances the epoch. It refuses an account with no local password. `riauth user passwd NAME` sets a new password, keeps factors, and also advances the epoch. Both require `--idempotency-key` and `--if-revision`. | Use reset only when the person must lose every factor. Send [Factors reset by an administrator](#factors-reset-by-an-administrator) after that command. Otherwise send [Recovery](#recovery). |
+| Adding or removing a passkey, or enabling, replacing, or removing the authenticator app | The change needs a sign-in from the last 300 seconds. When the account already has TOTP or a passkey, that sign-in must be an MFA session; a password-only session gets 403 `mfa_required` ("Sign in with your passkey or authenticator code first"). An imported authenticator app counts, so the first portal passkey needs that MFA sign-in. The first factor on an account with neither needs only the recent sign-in. The account epoch advances, existing Auth by Rhein Industries sessions fail the epoch check, and logout is queued for RP sessions this service recorded. Back-channel logout is queued only where the client has a back-channel URI. The portal says adding or removing a passkey signs you out everywhere. | Include [Sessions](#sessions) with the enrollment notice. Renaming a passkey does not do this. Creating a new set of recovery codes does not do this. |
 | Browser signed in by approving a terminal code | For a local password, the dialog says "This browser uses your terminal's sign-in. Sign in here to change your password or passkeys." A passkey, authenticator-app, or recovery-code attempt uses the same opening with "your passkeys", "your authenticator app", or "your recovery codes". The API behind those buttons returns 403 `reauthentication_required`: "This browser uses your terminal's sign-in. Sign in here before changing your password, passkeys or authenticator app." | Put the dialog sentence in the enrollment notice when people use terminal approval. |
-| Route an application back to Authentik | riAuth does not write accounts, passwords, passkeys, TOTP, recovery codes, or sessions back to Authentik. Authentik still has the credentials that were never exported. A password changed only in riAuth is not the Authentik password. | Send [Rollback](#rollback) before cutover, and again if you actually roll back. Record the route and the owner in your inventory. |
-| Restore a riAuth backup | [Restored-state recovery](recovery.md) invalidates restored riAuth sessions and grants and waits for reconciliation of persistent credentials. That procedure does not restore Authentik. | Use it for the riAuth instance. Do not describe it as the Authentik rollback. |
-| Signing keys and administrators | `signing_keys_imported` and `administrators_imported` are false. Superuser status is not promoted. | Import a reviewed key with `riauth keys import` only when that key custody decision is already made. Grant riAuth administration explicitly. Neither action is a user credential transfer. |
+| Route an application back to Authentik | Auth by Rhein Industries does not write accounts, passwords, passkeys, TOTP, recovery codes, or sessions back to Authentik. Authentik still has the credentials that were never exported. A password changed only in Auth by Rhein Industries is not the Authentik password. | Send [Rollback](#rollback) before cutover, and again if you actually roll back. Record the route and the owner in your inventory. |
+| Restore an Auth by Rhein Industries backup | [Restored-state recovery](recovery.md) invalidates restored Auth by Rhein Industries sessions and grants and waits for reconciliation of persistent credentials. That procedure does not restore Authentik. | Use it for the Auth by Rhein Industries instance. Do not describe it as the Authentik rollback. |
+| Signing keys and administrators | `signing_keys_imported` and `administrators_imported` are false. Superuser status is not promoted. | Import a reviewed key with `riauth keys import` only when that key custody decision is already made. Grant Auth by Rhein Industries administration explicitly. Neither action is a user credential transfer. |
 
 Managed password and factor-reset commands, after `riauth revision` returns
 the number you substitute. The password is read from stdin and is not part of
@@ -131,7 +131,7 @@ the migration notice.
 
 ### Passkeys on a new address
 
-Send when the riAuth issuer hostname is not Authentik's hostname.
+Send when the Auth by Rhein Industries issuer hostname is not Authentik's hostname.
 
 ```text
 Your Authentik passkey stays with Authentik. It will not sign you in at
@@ -150,13 +150,13 @@ passkey before [application names] move on [date].
 
 ### Passkeys on the same address
 
-Send when riAuth will answer Authentik's current hostname.
+Send when Auth by Rhein Industries will answer Authentik's current hostname.
 
 ```text
 Your existing passkey stays registered with Authentik. It is not copied.
 
-If your browser offers that passkey at [sign-in address], riAuth will say:
-"This passkey isn't registered with riAuth. Use another passkey or sign in
+If your browser offers that passkey at [sign-in address], Auth by Rhein Industries will say:
+"This passkey isn't registered with Auth by Rhein Industries. Use another passkey or sign in
 with your password." Keep the old passkey. It is still the one to use if we
 switch this address back to Authentik.
 
@@ -293,7 +293,7 @@ Authentik passkey was not part of this reset and was not copied.
 
 ### Sessions
 
-Send to everyone who will be asked to use riAuth.
+Send to everyone who will be asked to use Auth by Rhein Industries.
 
 ```text
 You will sign in again at [sign-in address]. Your current Authentik sign-in
@@ -384,11 +384,11 @@ These remain open after this page:
 - Delivery of these notices. No mailbox, ticket, or status page was contacted.
 - Whether browsers offer an Authentik passkey after a hostname takeover, and
   whether Authentik accepts it again on rollback. The verified half is
-  riAuth's unknown-passkey error and the absence of
+  the Auth by Rhein Industries unknown-passkey error and the absence of
   `signalUnknownCredential`.
 - Physical security keys, synced platform passkeys, and phone hybrid
   transports. Existing passkey tests use a software authenticator.
-- Relying-party sessions and offline tokens Authentik already issued. riAuth
+- Relying-party sessions and offline tokens Authentik already issued. Auth by Rhein Industries
   has no record of them, so it cannot end them.
 - Mail delivery to imported users. `email_verified` starts false, and no SMTP
   conversation was run.

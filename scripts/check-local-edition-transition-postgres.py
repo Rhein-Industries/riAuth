@@ -466,11 +466,11 @@ def main():
                         break
                     time.sleep(0.1)
                 else:
-                    raise AssertionError("other riAuth PostgreSQL client did not connect")
+                    raise AssertionError("other Auth by Rhein Industries PostgreSQL client did not connect")
                 blocked = gate.cli(platform_bins / "riauth-maintenance", "--config", config,
                                    "transition-activate", "--target", "platform",
                                    "--token", plan["transition_token"], expected=5)
-                matrix.require("Stop every riAuth process" in blocked["error"]["message"],
+                matrix.require("Stop every Auth by Rhein Industries process" in blocked["error"]["message"],
                                "connected client did not block activation")
             finally:
                 connected.terminate()
@@ -488,7 +488,7 @@ def main():
                     break
                 time.sleep(0.1)
             else:
-                raise AssertionError("other riAuth PostgreSQL client remained connected")
+                raise AssertionError("other Auth by Rhein Industries PostgreSQL client remained connected")
             upgrade = gate.cli(platform_bins / "riauth-maintenance", "--config", config,
                                "transition-activate", "--target", "platform",
                                "--token", plan["transition_token"])

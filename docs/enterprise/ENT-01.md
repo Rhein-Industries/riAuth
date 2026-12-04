@@ -4,11 +4,11 @@
 
 Temporary group entitlements. A human asks for one existing group, a configured approver approves or denies, and an approval creates a time-limited grant. Expiry and revocation remove the group from authorization. Durable group membership is not changed.
 
-This is an implementation note for the local riAuth service. It is not a certification, compliance attestation, or claim that the control meets an external privileged-access standard.
+This is an implementation note for the local Auth by Rhein Industries service. It is not a certification, compliance attestation, or claim that the control meets an external privileged-access standard.
 
 ## Approver rules
 
-`pam_approvers` on the server configuration maps a group name to the usernames allowed to approve or deny requests for that group. Names use the same rules as other riAuth names. At most 64 groups, and each group needs 1–32 approvers. The field defaults to empty, so existing configuration files keep loading.
+`pam_approvers` on the server configuration maps a group name to the usernames allowed to approve or deny requests for that group. Names use the same rules as other Auth by Rhein Industries names. At most 64 groups, and each group needs 1–32 approvers. The field defaults to empty, so existing configuration files keep loading.
 
 ```toml
 [pam_approvers]

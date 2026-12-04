@@ -3130,7 +3130,7 @@ async fn outpost_traefik(
                 "{}/apps",
                 app.core.config.issuer.trim_end_matches('/')
             ));
-            let mut response=(StatusCode::FORBIDDEN,axum::response::Html(format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Access denied · riAuth</title><body><main><h1>Access denied</h1><p>You don't have access to this application.</p><p><a href=\"{apps}\">Your applications</a></p></main></body></html>"))).into_response();
+            let mut response=(StatusCode::FORBIDDEN,axum::response::Html(format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Access denied · Auth by Rhein Industries</title><body><main><h1>Access denied</h1><p>You don't have access to this application.</p><p><a href=\"{apps}\">Your applications</a></p></main></body></html>"))).into_response();
             response
                 .extensions_mut()
                 .insert(crate::portal::http::BrowserError);
@@ -3415,7 +3415,7 @@ async fn logout_request_resume(
             } else if signed_in {
                 (
                     "That session is signed out",
-                    "This browser is still signed in to riAuth. Open your applications to sign out here too.",
+                    "This browser is still signed in to Auth by Rhein Industries. Open your applications to sign out here too.",
                 )
             } else {
                 ("You're signed out", "You can close this tab.")

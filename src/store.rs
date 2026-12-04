@@ -66,7 +66,7 @@ pub struct Store {
     transitions: Arc<dyn RecordTransitions>,
 }
 
-/// Catalog size of riAuth-owned tables, as one statement and one number.
+/// Catalog size of Auth by Rhein Industries-owned tables, as one statement and one number.
 ///
 /// The walk starts at the tables and partitioned tables in schema `riauth_store`
 /// and follows `pg_inherits` downward, so partitions and inheritance children
@@ -878,7 +878,7 @@ impl Store {
         })
     }
     /// Read the configured store without creating, formatting or writing it.
-    /// `f` receives `None` when no riAuth store exists at that location. The
+    /// `f` receives `None` when no Auth by Rhein Industries store exists at that location. The
     /// encryption format is checked as on open.
     pub fn inspect<T>(
         config: &crate::config::Config,
@@ -1101,7 +1101,7 @@ impl Store {
         use crate::postgres_store::{WRITE_LOCK, unavailable};
         let mut connection = pool.get()?;
         // Read committed is intentional: the snapshot must begin AFTER the writer lock.
-        // Every riAuth writer holds this transaction lock, including across processes.
+        // Every Auth by Rhein Industries writer holds this transaction lock, including across processes.
         let mut transaction = connection
             .build_transaction()
             .isolation_level(postgres::IsolationLevel::ReadCommitted)
@@ -1778,7 +1778,7 @@ impl Tx<'_> {
             records_oid,
         }))
     }
-    /// Other riAuth sessions connected to this database; `None` on redb, whose file
+    /// Other Auth by Rhein Industries sessions connected to this database; `None` on redb, whose file
     /// lock already excludes a concurrent server.
     pub(crate) fn postgres_other_clients(&self) -> Result<Option<i64>> {
         let Transaction::Postgres(transaction, _) = &self.transaction else {
@@ -1797,7 +1797,7 @@ impl Tx<'_> {
     }
     /// Freeze the PostgreSQL record table while an offline edition transition
     /// compares its planned snapshot and stamps both activation markers. The
-    /// ordinary riAuth writer lock excludes cooperating processes; this table
+    /// ordinary Auth by Rhein Industries writer lock excludes cooperating processes; this table
     /// lock also excludes direct SQL writes until the transaction commits.
     pub(crate) fn lock_records_for_transition(&self) -> Result<()> {
         if let Transaction::Postgres(transaction, true) = &self.transaction {
@@ -1842,7 +1842,7 @@ impl Tx<'_> {
     }
     /// Migration verifies its target under a PostgreSQL table lock in a writer
     /// transaction. The lock keeps these pages stable across READ COMMITTED
-    /// statements while the ordinary writer lock excludes other riAuth writers.
+    /// statements while the ordinary writer lock excludes other Auth by Rhein Industries writers.
     pub(crate) fn snapshot_page_bounded_locked_writer(
         &self,
         after: Option<&str>,

@@ -5,7 +5,7 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const { base } = RiAuth;
-  const SCOPES = { openid: "Confirm your riAuth identity", profile: "See your name and username", email: "See your email address", groups: "See your group memberships", offline_access: "Stay connected while you're away" };
+  const SCOPES = { openid: "Confirm your Auth by Rhein Industries identity", profile: "See your name and username", email: "See your email address", groups: "See your group memberships", offline_access: "Stay connected while you're away" };
   const HEADINGS = {
     sign_in: ["Sign in to continue to {App}", ""],
     prompt_login: ["Confirm it's you", "{App} asks you to sign in again."],
@@ -46,7 +46,7 @@
   function announce(text) { $("signin-announcement").textContent = text; }
   function show(name, title) {
     for (const id of ["loading", "authenticate", "consent", "logout", "message"]) $(`signin-${id}`).hidden = id !== name;
-    document.title = `${title} · riAuth`;
+    document.title = `${title} · Auth by Rhein Industries`;
     if (current === name) return;
     current = name; RiAuth.arm();
     const heading = $(`signin-${name}`).querySelector("h1");
@@ -128,7 +128,7 @@
     }
     // A failed poll keeps the current screen; the next poll retries.
     if (state) return;
-    message(`Couldn't load this ${noun}`, describe(error, "Couldn't reach riAuth. Check your connection and try again."), { action: { label: "Try again", run: load } });
+    message(`Couldn't load this ${noun}`, describe(error, "Couldn't reach Auth by Rhein Industries. Check your connection and try again."), { action: { label: "Try again", run: load } });
   }
   function render(next) {
     const previous = state;
@@ -151,7 +151,7 @@
   function proceed(next) {
     const target = typeof next.continue === "string" ? new URL(next.continue, location.origin) : null;
     if (!target || target.origin !== location.origin || target.pathname !== page.path) {
-      message("Something went wrong", "riAuth couldn't continue this request. Return to the application and try again.", { link: true });
+      message("Something went wrong", "Auth by Rhein Industries couldn't continue this request. Return to the application and try again.", { link: true });
       return;
     }
     generation += 1; leaving = true;
@@ -221,7 +221,7 @@
   }
   function consent(next) {
     const c = next.consent || {}, required = c.required !== false, account = next.account;
-    $("consent-title").textContent = required ? `${app()} wants to use your riAuth account` : `Continue to ${app()}?`;
+    $("consent-title").textContent = required ? `${app()} wants to use your Auth by Rhein Industries account` : `Continue to ${app()}?`;
     $("consent-account").textContent = account ? `Signed in as ${account.display_name} (@${account.username})` : "";
     $("consent-account").hidden = !account;
     const saml = next.kind === "saml";
@@ -259,8 +259,8 @@
       if (account) text = `This browser is still signed in as ${account.display_name} (@${account.username}).`;
     }
     else if (l.matches_browser && account) {
-      title = "Sign out of riAuth?"; confirm = "Sign out"; stay = "Stay signed in";
-      text = `You're signed in as ${account.display_name}. This signs you out of all applications that use riAuth in this browser.`;
+      title = "Sign out of Auth by Rhein Industries?"; confirm = "Sign out"; stay = "Stay signed in";
+      text = `You're signed in as ${account.display_name}. This signs you out of all applications that use Auth by Rhein Industries in this browser.`;
     } else if (l.targeted) {
       title = "This sign-out request belongs to another session"; text = "Approve it from that account's terminal.";
       stay = "Return to application"; other = true;
@@ -280,8 +280,8 @@
   function describe(error, fallback) {
     if (error?.name === "NotAllowedError" || error?.name === "AbortError") return "Passkey sign-in was cancelled or timed out. Select the button to try again.";
     if (error?.status === 429) return "Too many attempts from your network. Try again in a minute.";
-    if (error?.status === 503) return "riAuth is busy. Try again in a moment.";
-    if (error?.status === 0) return "Couldn't reach riAuth. Check your connection and try again.";
+    if (error?.status === 503) return "Auth by Rhein Industries is busy. Try again in a moment.";
+    if (error?.status === 0) return "Couldn't reach Auth by Rhein Industries. Check your connection and try again.";
     return error?.description || fallback;
   }
   function act(button, errorId, request, fallback) {

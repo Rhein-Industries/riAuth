@@ -7,9 +7,9 @@ The [documentation index](README.md) links setup and protocol contracts. [Releas
 ```mermaid
 flowchart LR
   Browser["Browsers and applications"] --> HTTP
-  CLI["riAuth CLI and agents"] --> HTTP
+  CLI["Auth by Rhein Industries CLI and agents"] --> HTTP
   Proxy["nginx and Traefik"] --> HTTP
-  subgraph Service["riAuth service"]
+  subgraph Service["Auth by Rhein Industries service"]
     HTTP["HTTP: portal, OIDC, SAML and administration"] --> Core["Identity, authentication and policy"]
     Network["LDAP and RADIUS listeners"] --> Core
     Core --> Jobs["Delivery and maintenance"]
@@ -50,7 +50,7 @@ Browsers sign in directly, with a passkey or with a password plus an optional TO
 - **Browser-owned sessions.** A browser sign-in creates a session with no bearer token. The browser holds only the HttpOnly SSO cookie (`__Host-riauth_sso` on https). A terminal-approved browser still shares the approving CLI session, but must sign in itself before it may change passkeys. `riauth session list` reports each session's `kind`, `browser` or `terminal`.
 - **Request binding.** A sign-in inside an OIDC or SAML request writes a proof bound to that request and session, so `prompt=login`, `max_age` and step-up cannot be satisfied by another tab. A sign-in that would not meet the client's MFA or ACR requirement is refused before any session is created.
 - **Interaction pages.** An HTML request to `/oauth/authorize`, `/saml/{id}/sso`, `/saml/{id}/init` or `/oauth/logout` gets a 303 to its resume path, which serves [the page](../src/portal/signin.html). [Its script](../src/portal/signin.js) reads a read-only `state` endpoint and posts JSON through the browser write guard. JSON callers keep the terminal contract.
-- **Forward auth.** [The outpost](../src/outpost.rs) answers nginx `auth_request` at `/outpost/{id}/auth` and Traefik forwardAuth at `/outpost/{id}/traefik`, both read-only. Login starts at `/outpost/{id}/start` and redeems its code inside riAuth.
+- **Forward auth.** [The outpost](../src/outpost.rs) answers nginx `auth_request` at `/outpost/{id}/auth` and Traefik forwardAuth at `/outpost/{id}/traefik`, both read-only. Login starts at `/outpost/{id}/start` and redeems its code inside Auth by Rhein Industries.
 
 ## Identity, authorization and protocols
 

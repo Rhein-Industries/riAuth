@@ -16,7 +16,7 @@ target/essentials/release/riauth --json capabilities
 target/platform/release/riauth --json capabilities
 ```
 
-Before switching artifacts, stop all riAuth writers and run the Platform
+Before switching artifacts, stop all Auth by Rhein Industries writers and run the Platform
 maintenance binary against the configuration intended for the target:
 
 ```sh
@@ -57,7 +57,7 @@ referenced records.
 
 For a marked Platform store with no Platform dependency, the Platform
 maintenance binary can perform an explicit Essentials handoff. Stop every
-riAuth writer.
+Auth by Rhein Industries writer.
 
 First complete any explicit security-agreement upgrade with the source-edition
 maintenance binary and a verified backup; old or missing agreements are not

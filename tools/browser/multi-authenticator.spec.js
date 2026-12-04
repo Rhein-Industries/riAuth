@@ -7,7 +7,7 @@
 // - password-reset denial and replay through the fixture's loopback mail (password-reset-replay.spec.js)
 //
 // Discoverable sign-in on one Playwright WebAuthn shim returns that shim's first
-// resident credential and stops there. riAuth also sends the account's existing
+// resident credential and stops there. Auth by Rhein Industries also sends the account's existing
 // credential ids as excludeCredentials, so a second create on the same shim fails
 // with InvalidStateError. This journey therefore uses two browser contexts. Each
 // installs its own shim before its page exists, and each shim holds one resident
@@ -30,7 +30,7 @@ const BACKUP = 'Backup passkey';
 const SETUP_NOTICE = 'Some applications need extra verification. Add a passkey or an authenticator app under Sign-in and security.';
 const FACTOR_NOTICE = 'Some applications need your passkey or authenticator code.';
 const SIGN_IN_ERROR = 'Check your username, password and code. After several failed attempts, sign-in pauses for 15 minutes.';
-const UNKNOWN = "This passkey isn't registered with riAuth. Use another passkey or sign in with your password.";
+const UNKNOWN = "This passkey isn't registered with Auth by Rhein Industries. Use another passkey or sign in with your password.";
 const SESSIONS_ENDED = 'Your sessions have ended. Sign in again to return to your applications.';
 const TOTP_OFF = 'Off. Use an authenticator app on your phone or computer for 6-digit sign-in codes after your password.';
 const TOTP_ON = 'On. After your password, enter the 6-digit code your authenticator app shows.';

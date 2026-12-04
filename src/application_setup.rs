@@ -185,7 +185,7 @@ fn checks(tx: &Tx<'_>, actor: &Principal, client: &Client, existing: bool) -> Re
         out.push(if client.enabled {
             check("ok", "enabled", "Enabled", "Sign-in and token requests are accepted.")
         } else {
-            check("error", "enabled", "Disabled", "riAuth refuses sign-in and token requests for this application until it is enabled.")
+            check("error", "enabled", "Disabled", "Auth by Rhein Industries refuses sign-in and token requests for this application until it is enabled.")
         });
         out.push(match crate::keyring::for_client(tx, client) {
             Ok(_) => check(
@@ -205,7 +205,7 @@ fn checks(tx: &Tx<'_>, actor: &Principal, client: &Client, existing: bool) -> Re
         .collect();
     if oidc(client) {
         if client.redirect_uris.is_empty() {
-            out.push(check("error", "redirects", "No redirect URI", "riAuth sends people back only to a registered callback, so sign-in cannot complete. Add the app's exact callback URL."));
+            out.push(check("error", "redirects", "No redirect URI", "Auth by Rhein Industries sends people back only to a registered callback, so sign-in cannot complete. Add the app's exact callback URL."));
         } else {
             out.push(check(
                 "ok",
@@ -275,7 +275,7 @@ fn checks(tx: &Tx<'_>, actor: &Principal, client: &Client, existing: bool) -> Re
                 "info",
                 "logout",
                 "No post-logout redirect",
-                "After signing out, people stay on riAuth's signed-out page.",
+                "After signing out, people stay on the Auth by Rhein Industries signed-out page.",
             ));
         }
         if s.app.as_ref().and_then(|a| a.launch_url.as_ref()).is_none() {
@@ -293,7 +293,7 @@ fn checks(tx: &Tx<'_>, actor: &Principal, client: &Client, existing: bool) -> Re
                 .iter()
                 .any(|m| m.source == ClaimSource::Groups);
         if !client.allowed_groups.is_empty() && !delivers_groups && oidc(client) {
-            out.push(check("info", "groups-claim", "Group membership is not sent", "riAuth limits sign-in by group, but the app doesn't receive a groups claim. Add the groups scope if the app also decides access by group."));
+            out.push(check("info", "groups-claim", "Group membership is not sent", "Auth by Rhein Industries limits sign-in by group, but the app doesn't receive a groups claim. Add the groups scope if the app also decides access by group."));
         }
         if s.userinfo_only {
             out.push(check("info", "claims-placement", "Identity claims only from userinfo", "The ID token carries only sub. The app must call the userinfo endpoint for profile claims."));
@@ -325,7 +325,7 @@ fn credential_check(client: &Client) -> Value {
             "ok",
             "credentials",
             "Client secret",
-            "riAuth stores only a hash. If the app's copy is lost, rotate the secret and update the app.",
+            "Auth by Rhein Industries stores only a hash. If the app's copy is lost, rotate the secret and update the app.",
         ),
         _ if client.service => check(
             "error",

@@ -58,7 +58,7 @@
       case "invalid_request":
         return [error.description || "Check your password and try again.", false];
       default:
-        if (error.status === 0) return ["Could not reach riAuth. Check your connection and try again. If the action succeeded, this link will report that it was already used.", false];
+        if (error.status === 0) return ["Could not reach Auth by Rhein Industries. Check your connection and try again. If the action succeeded, this link will report that it was already used.", false];
         if (error.status === 429) return ["Too many attempts. Wait a minute before trying again.", false];
         return ["Could not complete this request. Try again. If it keeps failing, ask your administrator for a new link.", false];
     }
@@ -67,24 +67,24 @@
     if (error.code === "delivery_unavailable") return "Password reset by email isn't available on this server. Contact your administrator.";
     if (error.status === 429) return "Too many requests. Wait a minute before trying again.";
     if (error.code === "invalid_request") return "Enter the username you sign in with.";
-    if (error.status === 0) return "Could not reach riAuth. Check your connection and try again.";
+    if (error.status === 0) return "Could not reach Auth by Rhein Industries. Check your connection and try again.";
     return "Could not request a reset link. Try again later.";
   }
 
   const fallback = $("account-fallback").querySelector("a");
   if (mode === "accept") {
-    document.title = "Accept invitation · riAuth";
+    document.title = "Accept invitation · Auth by Rhein Industries";
     $("account-title").textContent = "Accept your invitation";
     $("account-description").textContent = "Set a password to activate your account. You will sign in after accepting the invitation.";
     button.textContent = "Accept invitation";
   } else if (mode === "verify") {
-    document.title = "Verify email · riAuth";
+    document.title = "Verify email · Auth by Rhein Industries";
     $("account-title").textContent = "Verify your email";
     $("account-description").textContent = "Confirm that this email address belongs to you. This link works once.";
     fallback.textContent = "Sign in to request a new link";
     button.textContent = "Verify email";
   } else if (mode === "reset") {
-    document.title = "Reset password · riAuth";
+    document.title = "Reset password · Auth by Rhein Industries";
     $("account-title").textContent = "Choose a new password";
     $("account-description").textContent = "Set a new password for your account. This link works once, and saving signs you out everywhere.";
     $("account-note").textContent = FACTORS_KEPT;
@@ -93,7 +93,7 @@
     fallback.dataset.capability = "identity.email_password_reset";
     button.textContent = "Reset password";
   } else if (mode === "request") {
-    document.title = "Reset password · riAuth";
+    document.title = "Reset password · Auth by Rhein Industries";
     $("account-title").textContent = "Reset your password";
     $("account-description").textContent = "Enter your username. If the account can reset its password, we'll email a one-use link to its verified address. The link expires after 30 minutes.";
     $("account-note").textContent = FACTORS_KEPT;

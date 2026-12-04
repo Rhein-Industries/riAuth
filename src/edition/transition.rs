@@ -263,7 +263,7 @@ pub fn activate(config: &Config, target: Target, expected_token: &str) -> Result
         tx.lock_records_for_transition()?;
         if tx.postgres_other_clients()?.is_some_and(|count| count > 0) {
             return Err(Error::conflict(
-                "Stop every riAuth process connected to this database before edition transition",
+                "Stop every Auth by Rhein Industries process connected to this database before edition transition",
             ));
         }
         let current = assess(

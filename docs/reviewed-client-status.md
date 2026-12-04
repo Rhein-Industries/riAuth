@@ -47,7 +47,7 @@ Disabling uses the existing shared management writer and its revocation routine.
 It retains revoked access/refresh records, removes pending codes and matching
 device user-code indices, ends live relying-party sessions and atomically records
 logout delivery intent. Network delivery is asynchronous and is not guaranteed by
-an execution receipt. Other client settings, credentials and the user's riAuth
+an execution receipt. Other client settings, credentials and the user's Auth by Rhein Industries
 sign-in session are preserved. Enabling changes only `enabled`.
 
 The canonical digest is unpadded base64url SHA-256 over

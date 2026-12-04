@@ -63,7 +63,7 @@ This first-install path uses a new store and matching current binaries.
 Existing stores from older binaries need the separate [offline upgrade
 procedure](operations.md#rate-limits-and-admission). Startup refuses old or
 missing security agreements and never adopts them automatically. Stop every
-riAuth process and verify a pre-upgrade backup before running
+Auth by Rhein Industries process and verify a pre-upgrade backup before running
 `security-agreement-record --confirm-authentication-policy --confirm-rate-limits`
 with the matching-edition maintenance binary. Add `--adopt-missing-agreement`
 only for a deliberately reviewed missing-row adoption; it cannot bypass a
@@ -309,7 +309,7 @@ riauthctl --server http://localhost:9000 whoami
 ```
 
 Start the application that serves `http://localhost:3000/callback` and use
-its sign-in action. riAuth shows the browser sign-in and consent pages, then
+its sign-in action. Auth by Rhein Industries shows the browser sign-in and consent pages, then
 redirects to that callback. Creating the client does not start an application.
 Without a launch URL, the portal can show the client as **Setup pending**.
 Adding a launcher is [Configure an application](PORTAL.md#configure-an-application).
@@ -440,7 +440,7 @@ riauth --config deployment-private/essentials-lab/restored/riauth.toml recovery 
 ```
 
 Run `complete` only after the operator has reviewed the listed credentials.
-The flag is the operator's statement. riAuth does not check it. This slice
+The flag is the operator's statement. Auth by Rhein Industries does not check it. This slice
 stops at the entry points. It does not attest a restore, start a second
 server under `http://localhost:9000`, or call this a recovery drill. The
 order, the external files a backup omits, and the unrecoverable cases are in
@@ -1015,7 +1015,7 @@ Still outside this slice:
   are the D03 recipes written so far. Forward auth, the LDAP provider,
   the SAML IdP, and SAML source are Platform profiles. The SAML source
   recipe follows the in-process `Upstream` helper, and no named external
-  IdP is connected. The outbound SCIM recipe follows a second riAuth
+  IdP is connected. The outbound SCIM recipe follows a second Auth by Rhein Industries
   router on loopback HTTP, and no named SaaS directory is connected.
   The LDAP import recipe, the upstream OIDC recipe, and the outbound
   SCIM recipe cover both editions. The relying-party recipe is the

@@ -5,7 +5,7 @@ Python 3.11+, POSIX alarms, the pinned recovery verifier and native OpenSSL are
 prerequisites. Import starts nothing. The external owner supplies a private lab,
 registers the printed client, drives the browser through RiWork Cua.ai Driver,
 and owns the IdP/browser lifecycle and the overall 15-minute cleanup deadline.
-This helper neither logs in to riAuth nor approves an authorization request.
+This helper neither logs in to Auth by Rhein Industries nor approves an authorization request.
 """
 
 import argparse

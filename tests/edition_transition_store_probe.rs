@@ -1,5 +1,5 @@
 //! Disposable native transition probe. Run only against an isolated test store.
-//! It uses the product Store API so encrypted values are decoded by riAuth.
+//! It uses the product Store API so encrypted values are decoded by Auth by Rhein Industries.
 use riauth::{config::Config, crypto, store::Store};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, env, fs, path::PathBuf};

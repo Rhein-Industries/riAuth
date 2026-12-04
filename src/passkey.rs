@@ -131,7 +131,7 @@ pub(crate) fn webauthn_for_issuer(issuer: &str) -> Result<Webauthn> {
         &origin,
     )
     .map_err(|_| Error::bad("Invalid WebAuthn relying-party origin"))?
-    .rp_name("riAuth")
+    .rp_name("Auth by Rhein Industries")
     .build()
     .map_err(Error::internal)
 }
@@ -197,7 +197,7 @@ pub(crate) fn unknown_passkey() -> Error {
     Error::new(
         StatusCode::UNAUTHORIZED,
         "unknown_passkey",
-        "This passkey isn't registered with riAuth. Use another passkey or sign in with your password.",
+        "This passkey isn't registered with Auth by Rhein Industries. Use another passkey or sign in with your password.",
     )
 }
 

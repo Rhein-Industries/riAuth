@@ -393,7 +393,7 @@ file was written after an uncertain response, inspect the agent and start a
 new rotation with a fresh key and current revision; the prior token is already
 invalid and the first rotated token cannot be recovered from the receipt.
 
-On every startup, riAuth scans stored receipts in 128-record transactions
+On every startup, Auth by Rhein Industries scans stored receipts in 128-record transactions
 before serving and replaces only the exact legacy response envelopes of agent
 create/rotate, direct client create/rotate, registration-template creation and
 Windows device enrollment with the redacted issuance marker. The

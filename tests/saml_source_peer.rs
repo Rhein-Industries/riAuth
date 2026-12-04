@@ -1,4 +1,4 @@
-//! Independent native GNU Lasso IdP -> riAuth source lifecycle, without a listener.
+//! Independent native GNU Lasso IdP -> Auth by Rhein Industries source lifecycle, without a listener.
 #![cfg(all(feature = "platform", target_os = "macos"))]
 
 use base64::{Engine, engine::general_purpose::STANDARD};

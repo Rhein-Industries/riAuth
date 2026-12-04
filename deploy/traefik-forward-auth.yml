@@ -1,6 +1,6 @@
 # Dynamic configuration (file provider). Issuer at the root path; for a path-prefixed issuer add an
 # addPrefix middleware to the -outpost router and append the path to the forwardAuth address.
-# {{RIAUTH_URL}} must be riAuth's INTERNAL address (never routed back through Traefik).
+# {{RIAUTH_URL}} must be the Auth by Rhein Industries INTERNAL address (never routed back through Traefik).
 # Add `tls: {}` (or a certResolver) to both routers on HTTPS entrypoints. Requires single-app mode (no proxy.domain).
 # REQUIRED: Traefik v3.7.12+ and this STATIC setting on every protected entrypoint:
 # entryPoints:

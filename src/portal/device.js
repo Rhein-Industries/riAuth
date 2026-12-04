@@ -5,7 +5,7 @@
   const { base } = RiAuth;
   const screens = ["enter", "loading", "unavailable", "signin", "review", "finished"];
   const scopeHelp = {
-    openid: "Confirm your riAuth identity",
+    openid: "Confirm your Auth by Rhein Industries identity",
     profile: "See your name and username",
     email: "See your email address",
     groups: "See your group memberships",
@@ -45,7 +45,7 @@
   function announce(message) { $("device-announcement").textContent = message; }
   function show(name, title) {
     for (const item of screens) $(`device-${item}`).hidden = item !== name;
-    document.title = `${title} · riAuth`;
+    document.title = `${title} · Auth by Rhein Industries`;
     if (screen !== name) {
       screen = name;
       const heading = $(`device-${name}`).querySelector("h1");
@@ -68,8 +68,8 @@
   function describe(problem, fallback) {
     if (problem?.name === "NotAllowedError" || problem?.name === "AbortError") return "Passkey sign-in was cancelled or timed out. Try again.";
     if (problem?.status === 429) return "Too many attempts from your network. Try again in a minute.";
-    if (problem?.status === 503) return "riAuth is busy. Try again in a moment.";
-    if (problem?.status === 0) return "Couldn't reach riAuth. Check your connection and try again.";
+    if (problem?.status === 503) return "Auth by Rhein Industries is busy. Try again in a moment.";
+    if (problem?.status === 0) return "Couldn't reach Auth by Rhein Industries. Check your connection and try again.";
     return problem?.description || fallback;
   }
   function normalize(input) {
@@ -119,7 +119,7 @@
       || typeof account?.username !== "string" || typeof account?.display_name !== "string"
       || typeof data?.session_ref !== "string" || !data.session_ref
       || !Array.isArray(data?.scopes)) {
-      enter("riAuth couldn't verify the application and account for this request. Try the code again.");
+      enter("Auth by Rhein Industries couldn't verify the application and account for this request. Try the code again.");
       return;
     }
     review = data;

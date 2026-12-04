@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 
 const source = readFileSync(new URL('../../src/portal/admin.js', import.meta.url), 'utf8');
 const start = source.indexOf('  function envSnippet(');
-const end = source.indexOf('\n  // riAuth\'s findings', start);
+const end = source.indexOf('\n  // Auth by Rhein Industries\'s findings', start);
 assert.ok(start >= 0 && end > start);
 function snippet(connection, secret) {
   let copied;

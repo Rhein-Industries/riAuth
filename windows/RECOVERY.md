@@ -1,28 +1,28 @@
 # Windows device host recovery
 
-The riAuth credential-provider tile requires a reachable server and a fresh
+The Auth by Rhein Industries credential-provider tile requires a reachable server and a fresh
 ticket redemption for every submission. It does not use offline tickets. Keep
 an ordinary Windows sign-in method and an authorized administrator available
 for recovery. Other Windows credential providers are not controlled by this
-tile, so revoking riAuth access alone does not disable every Windows logon path.
+tile, so revoking Auth by Rhein Industries access alone does not disable every Windows logon path.
 
-## Connection or riAuth credentials fail
+## Connection or Auth by Rhein Industries credentials fail
 
 1. Use an existing Windows system provider and the local Windows password to
    enter the machine. Do not remove all system credential providers.
-2. Check the device's network, DNS, certificate trust, clock, and the riAuth
+2. Check the device's network, DNS, certificate trust, clock, and the Auth by Rhein Industries
    issuer. The tile denies access during a timeout, server denial, or network
    outage; it has no offline fallback. Retry the tile after restoring service.
-3. If the riAuth password or OTP is lost, recover that identity through the
-   normal riAuth administrator or MFA recovery path. Retry with current proof.
+3. If the Auth by Rhein Industries password or OTP is lost, recover that identity through the
+   normal Auth by Rhein Industries administrator or MFA recovery path. Retry with current proof.
    The separate local Windows password is still required by this provider.
 4. If the local Windows password is lost, use Windows account recovery through
-   an authorized administrator. A riAuth assertion cannot replace that password.
+   an authorized administrator. An Auth by Rhein Industries assertion cannot replace that password.
 
 ## Device revoked, local secret lost, or local account replaced
 
-1. From an authorized riAuth administrator session, confirm the device ID and
-   revoke it. If the enrolled host can reach riAuth, its `revoke --issuer ...
+1. From an authorized Auth by Rhein Industries administrator session, confirm the device ID and
+   revoke it. If the enrolled host can reach Auth by Rhein Industries, its `revoke --issuer ...
    --revision ... --idempotency-key ... --token-stdin` command sends the remote
    revoke and purges local state only after server confirmation. Reuse the same
    idempotency key on an ambiguous retry.
@@ -38,7 +38,7 @@ tile, so revoking riAuth access alone does not disable every Windows logon path.
    needs this re-enrollment. `--replace` is required if local state remains.
 
 The server cannot return an old device secret. A lost secret requires remote
-revocation and enrollment. A riAuth user disable also revokes enrolled devices;
+revocation and enrollment. An Auth by Rhein Industries user disable also revokes enrolled devices;
 reenabling the user does not restore those device credentials.
 
 ## State storage admission refuses
@@ -46,7 +46,7 @@ reenabling the user does not restore those device credentials.
 A metadata refusal leaves the original object in place. Do not change ownership
 or permissions merely to make it pass, copy its contents into a newly protected
 file, or retry enrollment against an uncertain issuer. Confirm and revoke the
-intended device through a trusted riAuth administrator session first. A trusted
+intended device through a trusted Auth by Rhein Industries administrator session first. A trusted
 Windows administrator must investigate and explicitly remove or recreate the
 rejected state objects before fresh enrollment or installation; the host does
 not automatically migrate or delete them. Keep an ordinary Windows sign-in
@@ -103,5 +103,5 @@ before continuing.
 
 Signer rotation and an expired or unavailable signing certificate need a
 separate authorized recovery plan. Normal updates require the originally
-pinned signer. The provider does not enforce riAuth denial against Windows
+pinned signer. The provider does not enforce Auth by Rhein Industries denial against Windows
 system providers; machine-wide policy requires a separate design.

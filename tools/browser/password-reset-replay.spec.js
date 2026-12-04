@@ -257,8 +257,8 @@ test('password reset denies ineligible accounts and rejects a replayed link', as
     expect(resets).toHaveLength(1);
     expect(forAccount(bodies, 'missing-user')).toHaveLength(0);
     expect(forAccount(bodies, fixture.users.bob.username)).toHaveLength(0);
-    expect(bodies.filter((body) => messageText(body).split('\n').includes('Reset your riAuth password'))).toHaveLength(1);
-    expect(messageText(resets[0]).split('\n')).toContain('Reset your riAuth password');
+    expect(bodies.filter((body) => messageText(body).split('\n').includes('Reset your Auth by Rhein Industries password'))).toHaveLength(1);
+    expect(messageText(resets[0]).split('\n')).toContain('Reset your Auth by Rhein Industries password');
     const link = resetLink(resets[0]);
     const prefix = `${fixture.issuer}/account/reset#token=ri_mail_`;
     expect(typeof link, 'loopback capture included a reset link').toBe('string');

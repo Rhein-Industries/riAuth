@@ -38,7 +38,7 @@ use zeroize::Zeroizing;
 #[command(
     name = "riauthctl",
     version,
-    about = "Standalone remote client for riAuth"
+    about = "Standalone remote client for Auth by Rhein Industries"
 )]
 struct Cli {
     /// Exact issuer URL. HTTPS is required except on loopback.

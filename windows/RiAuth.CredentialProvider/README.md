@@ -1,10 +1,10 @@
-# riAuth Windows credential provider
+# Auth by Rhein Industries Windows credential provider
 
 This x64 COM DLL exposes a Windows logon and unlock tile for the one local SAM
 account pinned at device enrollment. It does not replace or filter Windows'
-other credential providers. The tile asks for a riAuth password, optional OTP,
+other credential providers. The tile asks for an Auth by Rhein Industries password, optional OTP,
 and the separate local Windows password. On every submission it invokes the
-installed DeviceHost by an absolute Program Files path, sends only the riAuth
+installed DeviceHost by an absolute Program Files path, sends only the Auth by Rhein Industries
 proof through a restricted inherited pipe, and waits at most 20 seconds.
 
 DeviceHost must redeem a new one-use server ticket, validate the assertion and

@@ -7,7 +7,7 @@ SYSTEM/Administrators-only ACL, requests an online sign-in ticket, redeems it
 once, and checks the returned user and device identity. Enrollment pins one
 enabled local Windows account by SID. The native credential provider uses that
 binding for an interactive logon or unlock tile. It never sends the separate
-local Windows password to riAuth.
+local Windows password to Auth by Rhein Industries.
 
 ## Build and install
 
@@ -97,7 +97,7 @@ Administrators/SYSTEM are outside it.
 Install and update run the signature- and hash-verified candidate's
 `prepare-state` command before changing payloads or registration, including
 update recovery and an already-installed result. That command checks metadata
-without reading a secret or contacting riAuth. An older host without this
+without reading a secret or contacting Auth by Rhein Industries. An older host without this
 command cannot bypass preparation. The bundle-only `Verify` action stays a
 signature/hash check. Native Windows state tests remain separate from portable
 compilation and from credential-provider/LSA testing.
@@ -130,12 +130,12 @@ closed. Offline tickets are not requested or stored.
 The credential provider obtains the pinned local SID from `cp-account` and
 calls `cp-login --proof-stdin` for every credential submission. `cp-login`
 returns an approval record only after a fresh online ticket redemption, matching
-riAuth identity, and a second check that the local SID is an enabled local user.
+Auth by Rhein Industries identity, and a second check that the local SID is an enabled local user.
 The provider then serializes the entered **local Windows password** for that
-account to Windows LSA. riAuth approval alone cannot authenticate a Windows
+account to Windows LSA. Auth by Rhein Industries approval alone cannot authenticate a Windows
 account. The provider fails closed when the host, network, server, or account
 check fails. Existing Windows system providers remain available for recovery,
-so this provider does not enforce riAuth approval across every possible Windows
+so this provider does not enforce Auth by Rhein Industries approval across every possible Windows
 sign-in route.
 
 `revoke` clears local state only after the server confirms revocation. If an

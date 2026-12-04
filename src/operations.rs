@@ -711,7 +711,7 @@ fn commit_restore(
             }
             if tx.postgres_other_clients()?.is_some_and(|count| count > 0) {
                 return Err(Error::conflict(
-                    "Stop every riAuth process connected to the PostgreSQL target before restore",
+                    "Stop every Auth by Rhein Industries process connected to the PostgreSQL target before restore",
                 ));
             }
         }
@@ -913,7 +913,7 @@ fn migrate_postgres_checkpointed(
             checkpoint(copied)?;
         }
         // The PostgreSQL table lock fences direct SQL writers as well as the
-        // ordinary riAuth writer lock for this complete, bounded comparison.
+        // ordinary Auth by Rhein Industries writer lock for this complete, bounded comparison.
         store.write(|destination| {
             require_isolated_migration_target(destination)?;
             destination.lock_records_for_transition()?;
@@ -937,7 +937,7 @@ fn migrate_postgres_checkpointed(
 fn require_isolated_migration_target(tx: &crate::store::Tx<'_>) -> Result<()> {
     if tx.postgres_other_clients()?.is_some_and(|count| count > 0) {
         return Err(Error::conflict(
-            "Stop every riAuth process connected to the PostgreSQL target before migration",
+            "Stop every Auth by Rhein Industries process connected to the PostgreSQL target before migration",
         ));
     }
     Ok(())

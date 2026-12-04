@@ -132,7 +132,7 @@ pub enum LocalCommand {
     /// Copy an offline redb instance into an empty PostgreSQL database and write its new configuration
     MigratePostgres(MigratePostgresArgs),
     /// Record authentication policy and all effective HTTP rate limits offline.
-    /// Stop every riAuth process and back up first. Older releases refuse format 3.
+    /// Stop every Auth by Rhein Industries process and back up first. Older releases refuse format 3.
     SecurityAgreementRecord {
         /// Confirm this process's configured lifetimes and password_history are the shared policy
         #[arg(long, required = true)]
@@ -158,7 +158,7 @@ pub enum LocalCommand {
 #[command(
     name = "riauth-maintenance",
     version,
-    about = "Offline riAuth initialization, recovery and migration",
+    about = "Offline Auth by Rhein Industries initialization, recovery and migration",
     disable_help_subcommand = true
 )]
 pub struct MaintenanceCli {

@@ -227,7 +227,7 @@ agent's own token.
 ## LDAP
 
 Upstream LDAP is `[directories]` import and password authentication. The
-LDAP provider listener is a different service: applications bind to riAuth.
+LDAP provider listener is a different service: applications bind to Auth by Rhein Industries.
 This page does not cover that listener.
 
 A password login for a directory-bound account uses one 800-millisecond

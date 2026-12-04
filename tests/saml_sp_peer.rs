@@ -209,7 +209,7 @@ fn recipient_reject(output: &Output) {
 const OTHER_ACS: &str = "https://sp.example.test/bad";
 
 /// Replace only SubjectConfirmationData Recipient. Audience, Conditions, and
-/// Destination stay as riAuth signed them. The caller re-signs.
+/// Destination stay as Auth by Rhein Industries signed them. The caller re-signs.
 fn retarget_recipient(xml: &str) -> String {
     let marker = "<saml:SubjectConfirmationData ";
     let start = xml.find(marker).expect("subject confirmation");
@@ -322,7 +322,7 @@ fn lasso_signed_redirect_request_post_response_signature_and_metadata_key() {
     let mut session = fixture.user("lasso-user");
     let idp_keys: riauth::crypto::Keys = fixture.core.store.get("meta", "keys").unwrap().unwrap();
     let idp_key = PKey::private_key_from_pem(idp_keys.active.pem.as_bytes()).unwrap();
-    let idp_cert = cert(&idp_key, "riAuth fixture");
+    let idp_cert = cert(&idp_key, "Auth by Rhein Industries fixture");
     let sp_key = PKey::from_rsa(Rsa::generate(2048).unwrap()).unwrap();
     let sp_cert = cert(&sp_key, "Lasso fixture");
     let wrong_key = PKey::from_rsa(Rsa::generate(2048).unwrap()).unwrap();
@@ -629,7 +629,7 @@ fn lasso_idp_initiated_redirect_logout_revokes_only_bound_session_and_consumes_r
     let unrelated = fixture.user("lasso-unrelated");
     let idp_keys: riauth::crypto::Keys = fixture.core.store.get("meta", "keys").unwrap().unwrap();
     let idp_key = PKey::private_key_from_pem(idp_keys.active.pem.as_bytes()).unwrap();
-    let idp_cert = cert(&idp_key, "riAuth SLO fixture");
+    let idp_cert = cert(&idp_key, "Auth by Rhein Industries SLO fixture");
     let sp_key = PKey::from_rsa(Rsa::generate(2048).unwrap()).unwrap();
     let sp_cert = cert(&sp_key, "Lasso SLO fixture");
     let settings = Settings {

@@ -3,7 +3,7 @@
 An authenticated backup proves that a snapshot is complete and unmodified. It does
 not prove that the snapshot is current. Any restore can bring back sessions, tokens,
 one-time codes, consents and credentials that were revoked or used after the snapshot
-was taken. This guide defines what riAuth does when older state may be in use, and
+was taken. This guide defines what Auth by Rhein Industries does when older state may be in use, and
 what the operator must still do. It implements Q01 [RI-STORE-004](security/invariants.md#ri-store-004-restore-rollback-cannot-be-mistaken-for-current-revocation-state)
 and the A02 recovery default in the [product contracts](roadmap/product-contracts.md).
 The [disaster recovery runbook](disaster-recovery.md) covers the surrounding steps:
@@ -42,17 +42,17 @@ source uses a collection name that the policy does not classify.
 - **`riauth restore`** applies the policy before it verifies and writes the restored
   instance. The command output contains `"serving_allowed": false` and the recovery
   summary. v1 and v2 archives and v3 streams are handled the same way.
-- **PostgreSQL lineage change.** On first initialization, riAuth records the cluster
+- **PostgreSQL lineage change.** On first initialization, Auth by Rhein Industries records the cluster
   system identifier, the database OID and the record-table OID in
   `meta/storage_lineage`. If a store is opened and its records now live in a different
-  cluster, database or table, riAuth applies the policy automatically, with cause
+  cluster, database or table, Auth by Rhein Industries applies the policy automatically, with cause
   `storage_lineage_changed`. This covers logical restores such as `pg_dump` into a new
   database or cluster, or a database cloned from a template. While the lineage differs,
   readiness fails on running nodes as well. Whichever process opens the store first
   applies the policy, including a CLI command. This path does not check for other
   connected clients, because it only invalidates.
 - **`riauth recovery invalidate --database-restored`.** Run this offline after any
-  other database-native restore. The command refuses to run while another riAuth
+  other database-native restore. The command refuses to run while another Auth by Rhein Industries
   process is connected to the same PostgreSQL database. redb's file lock gives the same
   guarantee. The PostgreSQL check counts sessions named `riauth` in
   `pg_stat_activity`. It cannot see a stopped node whose pool happens to be empty, or
@@ -105,23 +105,23 @@ was reviewed. If a newer recovery replaced it, for example after a lineage chang
 `complete` fails and the new record must be reviewed first. `complete` moves the
 record to `recovery_history`, writes a `recovery.complete` audit
 event, and allows serving again. The flag is the operator's reviewed attestation.
-riAuth cannot verify it. Anyone with the local configuration and database access can
+Auth by Rhein Industries cannot verify it. Anyone with the local configuration and database access can
 run these commands, just as they can run `recover-admin`. Complete the gate within
 seven days: maintenance purges queued back-channel logouts older than that once
 serving resumes.
 
 ## PostgreSQL responsibilities and boundary
 
-riAuth does not operate PostgreSQL backups, WAL archiving, point-in-time recovery or
+Auth by Rhein Industries does not operate PostgreSQL backups, WAL archiving, point-in-time recovery or
 failover. The database operator owns all of them. Follow this order:
 
-1. Stop **every** riAuth node. Fence the former primary as described in
+1. Stop **every** Auth by Rhein Industries node. Fence the former primary as described in
    [availability](availability.md).
 2. Restore with the database's own tooling: a base backup, PITR, a managed-service
    snapshot or `pg_restore`. Use a rehearsed procedure.
 3. Point one node's configuration at the restored database and run
    `riauth recovery invalidate --database-restored`. Do this even if lineage detection
-   may already have triggered. riAuth cannot detect the following, because they keep
+   may already have triggered. Auth by Rhein Industries cannot detect the following, because they keep
    the system identifier and both OIDs:
    - a physical restore or PITR of the same cluster;
    - a promoted asynchronous standby that lost commits;
@@ -143,7 +143,7 @@ signs in again and the operator completes the gate.
 - moving the database to a new cluster or service through a dump;
 - a logical-replication or blue/green cutover.
 
-The lineage query needs `pg_control_system()`. If the server refuses the call, riAuth
+The lineage query needs `pg_control_system()`. If the server refuses the call, Auth by Rhein Industries
 records the identifier as unavailable and compares only the two OIDs. A dump restored
 into a fresh cluster can then reuse the same OIDs; the first user database and the
 record table are created in the same order. In that mode, treat every dump restore as
@@ -153,7 +153,7 @@ data from before that stamp cannot be detected.
 
 ## What this does not establish
 
-- **Offline authority outside riAuth.** JWT access tokens that resource servers
+- **Offline authority outside Auth by Rhein Industries.** JWT access tokens that resource servers
   validate offline against the JWKS remain valid until they expire. SAML and OIDC
   sessions inside applications remain valid until the application ends them, except
   where back-channel logout is delivered. Windows offline sign-in tickets remain valid

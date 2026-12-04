@@ -37,7 +37,7 @@ fn reset_mail(f: &Fixture) -> String {
         .into_iter()
         .filter_map(|(_, delivery)| {
             let body = delivery["body"].as_str()?;
-            body.starts_with("Reset your riAuth password")
+            body.starts_with("Reset your Auth by Rhein Industries password")
                 .then(|| body.lines().find(|line| line.starts_with("ri_mail_")))
                 .flatten()
                 .map(str::to_owned)

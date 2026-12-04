@@ -212,7 +212,7 @@ fn exercise(independent: Option<&Path>) {
         .unwrap();
     let idp_keys: crypto::Keys = f.core.store.get("meta", "keys").unwrap().unwrap();
     let idp_key = PKey::private_key_from_pem(idp_keys.active.pem.as_bytes()).unwrap();
-    let idp_cert = cert(&idp_key, "riAuth fixture");
+    let idp_cert = cert(&idp_key, "Auth by Rhein Industries fixture");
     let sp_key = PKey::from_rsa(Rsa::generate(2048).unwrap()).unwrap();
     let sp_cert = cert(&sp_key, "SP fixture");
     let mut settings = Settings {
@@ -795,7 +795,7 @@ async fn trailing_slash_issuers_advertise_reachable_saml_endpoints() {
         let base = issuer.trim_end_matches('/');
         let idp_keys: crypto::Keys = core.store.get("meta", "keys").unwrap().unwrap();
         let idp_key = PKey::private_key_from_pem(idp_keys.active.pem.as_bytes()).unwrap();
-        let idp_cert = cert(&idp_key, "riAuth fixture");
+        let idp_cert = cert(&idp_key, "Auth by Rhein Industries fixture");
         let sp_key = PKey::from_rsa(Rsa::generate(2048).unwrap()).unwrap();
         let sp_cert = cert(&sp_key, "SP fixture");
         core.create_client(
@@ -971,7 +971,7 @@ fn browser_app(f: &Fixture, require_mfa: bool, implicit_consent: bool) -> PKey<P
                         acs_urls: vec![ACS.into()],
                         acs_indices: Default::default(),
                         idp_entity_id: None,
-                        idp_certificate_pem: cert(&idp_key, "riAuth fixture"),
+                        idp_certificate_pem: cert(&idp_key, "Auth by Rhein Industries fixture"),
                         sp_certificates_pem: vec![cert(&sp_key, "SP fixture")],
                         encryption_certificate_pem: None,
                         name_id_format: NameIdFormat::Persistent,

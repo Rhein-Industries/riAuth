@@ -1,5 +1,5 @@
 [Unit]
-Description=riAuth identity service
+Description=Auth by Rhein Industries identity service
 After=network-online.target
 Wants=network-online.target
 

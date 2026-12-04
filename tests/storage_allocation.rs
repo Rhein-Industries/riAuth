@@ -1,5 +1,5 @@
 //! Physical allocation of the process store. redb is the opened file, including
-//! free pages. PostgreSQL is the riAuth-owned tables, partitions and inheritance
+//! free pages. PostgreSQL is the Auth by Rhein Industries-owned tables, partitions and inheritance
 //! children, with their indexes and TOAST, each counted once. The metrics routes
 //! serve a cached, background-refreshed sample of that number.
 #![cfg(feature = "test-support")]
@@ -408,7 +408,7 @@ fn total_bytes(client: &mut postgres::Client, table: &str) -> i64 {
         .get(0)
 }
 
-/// The two tables riAuth creates in `riauth_store`, and nothing else.
+/// The two tables Auth by Rhein Industries creates in `riauth_store`, and nothing else.
 const RIAUTH_TABLES: [&str; 2] = ["riauth_store.records_v1", "riauth_store.storage_format"];
 
 fn riauth_tables_bytes(client: &mut postgres::Client) -> i64 {
@@ -892,7 +892,7 @@ fn postgres_permission(fixture: &mut BackendFixture, scope: &str) -> &'static st
         fixture.postgres_maintenance(&format!("GRANT CONNECT ON DATABASE {database} TO {role}"));
         let mut client = fixture.postgres_client();
         // The HTTP middleware writes a rate-limit row before the handler. This
-        // role can change riAuth records and cannot execute the size function.
+        // role can change Auth by Rhein Industries records and cannot execute the size function.
         // The record write succeeds, and the refused size read is the allocation
         // permission document.
         client
@@ -1012,10 +1012,10 @@ fn postgres_encrypted_storage_allocation_reports_physical_bytes() {
     allocation_case(Backend::EncryptedPostgres.fixture());
 }
 
-/// riAuth creates no partitions, but an operator can place a partitioned or
+/// Auth by Rhein Industries creates no partitions, but an operator can place a partitioned or
 /// inherited table below one of its tables. Every leaf is counted exactly once,
 /// wherever its schema is, with its indexes and TOAST. A partitioned parent has no
-/// storage and adds nothing. A table that is not below a riAuth table is not read.
+/// storage and adds nothing. A table that is not below an Auth by Rhein Industries table is not read.
 #[test]
 #[ignore = "requires an isolated PostgreSQL test cluster"]
 fn postgres_allocation_counts_each_leaf_once() {

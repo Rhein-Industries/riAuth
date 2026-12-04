@@ -90,7 +90,7 @@
       let retryKey = null;
       RiAuth.guard(button, () => act(button, `sessions/${encodeURIComponent(session.id)}/revoke`,
         session.current ? "Sign out this browser session?" : "Revoke this session?",
-        "Session revoked. Your other riAuth sessions remain available.",
+        "Session revoked. Your other Auth by Rhein Industries sessions remain available.",
         session.current ? null : () => (retryKey ||= crypto.randomUUID())));
       row.append(details, button); return row;
     });
@@ -107,7 +107,7 @@
       let retryKey = null;
       RiAuth.guard(button, () => act(button, `consents/${encodeURIComponent(consent.client_id)}/withdraw`,
         `Withdraw remembered consent for ${consent.name}?`,
-        "Remembered consent withdrawn. riAuth grants for this application were revoked.",
+        "Remembered consent withdrawn. Auth by Rhein Industries grants for this application were revoked.",
         () => (retryKey ||= crypto.randomUUID())));
       row.append(details, button); return row;
     });
@@ -177,7 +177,7 @@
   }
   async function changeProvider(button, run) {
     if (!providers) return;
-    if (!providers.local_session) { showStatus("Sign in with your riAuth password or passkey in this browser to change linked providers."); return; }
+    if (!providers.local_session) { showStatus("Sign in with your Auth by Rhein Industries password or passkey in this browser to change linked providers."); return; }
     if (!providers.can_change) { showVerify(); return; }
     await RiAuth.inFlight(button, async () => {
       try { await run(); } catch (error) {
@@ -198,8 +198,8 @@
           receiptKey ? { key: receiptKey(), retry: true } : {});
         if (result.signed_out) {
           signedOut(path === "sessions/revoke-all"
-            ? "Your riAuth sessions have ended. Connected applications may need to finish sign-out."
-            : "This browser is signed out. Your other riAuth sessions remain available.");
+            ? "Your Auth by Rhein Industries sessions have ended. Connected applications may need to finish sign-out."
+            : "This browser is signed out. Your other Auth by Rhein Industries sessions remain available.");
         } else {
           await load(); showStatus(success, result.logout_url);
         }
@@ -216,7 +216,7 @@
     });
   }
   RiAuth.guard($("revoke-all"), () => act($("revoke-all"), "sessions/revoke-all",
-    "Sign out of every riAuth browser and terminal session? This also signs out this browser.",
+    "Sign out of every Auth by Rhein Industries browser and terminal session? This also signs out this browser.",
     "Signed out everywhere."));
   $("verify-form").addEventListener("submit", (event) => {
     event.preventDefault();

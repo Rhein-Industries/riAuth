@@ -22,7 +22,7 @@ internal interface IDeviceStateStore
 }
 
 internal sealed class RemoteDeniedException(HttpStatusCode status)
-    : Exception($"riAuth rejected the request ({(int)status})");
+    : Exception($"Auth by Rhein Industries rejected the request ({(int)status})");
 
 internal sealed class ProtocolException(string message) : Exception(message);
 
@@ -31,24 +31,24 @@ internal static class Protocol
     internal static string RequiredString(JsonElement value, string name)
     {
         if (!value.TryGetProperty(name, out var child) || child.ValueKind != JsonValueKind.String)
-            throw new ProtocolException($"Invalid riAuth {name} response");
+            throw new ProtocolException($"Invalid Auth by Rhein Industries {name} response");
         var result = child.GetString();
         if (string.IsNullOrEmpty(result))
-            throw new ProtocolException($"Invalid riAuth {name} response");
+            throw new ProtocolException($"Invalid Auth by Rhein Industries {name} response");
         return result;
     }
 
     internal static JsonElement RequiredObject(JsonElement value, string name)
     {
         if (!value.TryGetProperty(name, out var child) || child.ValueKind != JsonValueKind.Object)
-            throw new ProtocolException($"Invalid riAuth {name} response");
+            throw new ProtocolException($"Invalid Auth by Rhein Industries {name} response");
         return child;
     }
 
     internal static void Equal(string actual, string expected, string name)
     {
         if (!string.Equals(actual, expected, StringComparison.Ordinal))
-            throw new ProtocolException($"riAuth {name} does not match the enrolled device");
+            throw new ProtocolException($"Auth by Rhein Industries {name} does not match the enrolled device");
     }
 
     internal static Uri Issuer(string raw)
@@ -91,7 +91,7 @@ internal sealed class DeviceApi(HttpClient http)
     {
         var timeout = http.Timeout;
         if (timeout == Timeout.InfiniteTimeSpan || timeout <= TimeSpan.Zero)
-            throw new InvalidOperationException("riAuth request timeout must be finite and positive");
+            throw new InvalidOperationException("Auth by Rhein Industries request timeout must be finite and positive");
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
         deadline.CancelAfter(timeout);
         cancellation = deadline.Token;
@@ -116,12 +116,12 @@ internal sealed class DeviceApi(HttpClient http)
             var count = await stream.ReadAsync(buffer, cancellation);
             if (count == 0) break;
             if (limited.Length + count > 65536)
-                throw new ProtocolException("riAuth response exceeds 64 KiB");
+                throw new ProtocolException("Auth by Rhein Industries response exceeds 64 KiB");
             limited.Write(buffer, 0, count);
         }
         limited.Position = 0;
         try { return await JsonDocument.ParseAsync(limited, cancellationToken: cancellation); }
-        catch (JsonException) { throw new ProtocolException("Invalid riAuth JSON response"); }
+        catch (JsonException) { throw new ProtocolException("Invalid Auth by Rhein Industries JSON response"); }
     }
 
     internal Task<JsonDocument> EnrollAsync(Uri issuer, string token, ulong revision, string key,
@@ -176,7 +176,7 @@ internal sealed class DeviceHostClient(DeviceApi api, IDeviceStateStore store)
         var userId = Protocol.RequiredString(device, "user_id");
         var secret = Protocol.RequiredString(root, "device_secret");
         if (!secret.StartsWith("ri_windev_", StringComparison.Ordinal) || secret.Length is < 32 or > 1024)
-            throw new ProtocolException("Invalid device secret from riAuth");
+            throw new ProtocolException("Invalid device secret from Auth by Rhein Industries");
         store.Save(new DeviceState(issuer, id, username, userId, secret, LocalSid: localSid));
     }
 
@@ -197,10 +197,10 @@ internal sealed class DeviceHostClient(DeviceApi api, IDeviceStateStore store)
         if (!loginRoot.TryGetProperty("expires_at", out var ticketExpiry)
             || !ticketExpiry.TryGetInt64(out var ticketExpiresAt)
             || ticketExpiresAt <= DateTimeOffset.UtcNow.ToUnixTimeSeconds())
-            throw new ProtocolException("Expired riAuth sign-in ticket");
+            throw new ProtocolException("Expired Auth by Rhein Industries sign-in ticket");
         var ticket = Protocol.RequiredString(loginRoot, "signin_ticket");
         if (!ticket.StartsWith("ri_winticket_", StringComparison.Ordinal) || ticket.Length > 128)
-            throw new ProtocolException("Invalid sign-in ticket from riAuth");
+            throw new ProtocolException("Invalid sign-in ticket from Auth by Rhein Industries");
         using var redeemed = await api.RedeemAsync(state, ticket, cancellation);
         var assertion = redeemed.RootElement;
         Protocol.Equal(Protocol.RequiredString(assertion, "token_type"), "windows-logon-assertion", "assertion type");
@@ -210,12 +210,12 @@ internal sealed class DeviceHostClient(DeviceApi api, IDeviceStateStore store)
         if (!assertion.TryGetProperty("epoch", out var epochValue)
             || !epochValue.TryGetUInt64(out var epoch)
             || state.LastEpoch is not null && epoch < state.LastEpoch)
-            throw new ProtocolException("Invalid or stale riAuth user epoch");
+            throw new ProtocolException("Invalid or stale Auth by Rhein Industries user epoch");
         if (!assertion.TryGetProperty("expires_at", out var expiry)
             || !expiry.TryGetInt64(out var expiresAt)
             || expiresAt <= DateTimeOffset.UtcNow.ToUnixTimeSeconds()
             || expiresAt > ticketExpiresAt)
-            throw new ProtocolException("Expired riAuth assertion");
+            throw new ProtocolException("Expired Auth by Rhein Industries assertion");
         store.Save(state with { LastEpoch = epoch });
         return state.LocalSid;
     }
@@ -229,7 +229,7 @@ internal sealed class DeviceHostClient(DeviceApi api, IDeviceStateStore store)
         var root = result.RootElement;
         Protocol.Equal(Protocol.RequiredString(root, "id"), state.DeviceId, "device id");
         if (!root.TryGetProperty("revoked", out var revoked) || revoked.ValueKind != JsonValueKind.True)
-            throw new ProtocolException("riAuth did not confirm revocation");
+            throw new ProtocolException("Auth by Rhein Industries did not confirm revocation");
         store.Purge();
     }
 

@@ -6,7 +6,7 @@ Security fixes are considered for the latest v0.1.x release.
 
 ## Report a vulnerability
 
-When private vulnerability reporting is enabled, use **Security → Advisories → Report a vulnerability** in the [riAuth repository](https://github.com/Rhein-Industries/riAuth/security/advisories). Include the affected version or commit, the impact, and steps to reproduce. Please keep exploit details, credentials, and personal data out of public issues.
+When private vulnerability reporting is enabled, use **Security → Advisories → Report a vulnerability** in the [Auth by Rhein Industries repository](https://github.com/Rhein-Industries/riAuth/security/advisories). Include the affected version or commit, the impact, and steps to reproduce. Please keep exploit details, credentials, and personal data out of public issues.
 
 If the private reporting button is unavailable, open a public issue asking maintainers for a private contact method **without sharing vulnerability details**.
 

@@ -1,6 +1,6 @@
 # Upstream OIDC recipe
 
-This page is the issuer inside `upstream_oidc_pkce_pinned_keys_claim_validation_and_terminal_completion` in [tests/identity/sources.rs](../../tests/identity/sources.rs). [tests/identity.rs](../../tests/identity.rs) includes that file as module `sources_tests`. The issuer is the `Upstream` helper in the same `tests/identity.rs` file: an axum router in the test process. riAuth is the client of that issuer. The [OIDC relying-party recipe](oidc-relying-party.md) is the other direction, where riAuth is the authorization server. The test was not executed while this page was written.
+This page is the issuer inside `upstream_oidc_pkce_pinned_keys_claim_validation_and_terminal_completion` in [tests/identity/sources.rs](../../tests/identity/sources.rs). [tests/identity.rs](../../tests/identity.rs) includes that file as module `sources_tests`. The issuer is the `Upstream` helper in the same `tests/identity.rs` file: an axum router in the test process. Auth by Rhein Industries is the client of that issuer. The [OIDC relying-party recipe](oidc-relying-party.md) is the other direction, where Auth by Rhein Industries is the authorization server. The test was not executed while this page was written.
 
 `identity.oidc_sources` is in `FEATURES` and is absent from `PLATFORM_FEATURES` ([src/agent.rs](../../src/agent.rs)). `compiled_for` includes such a name on Essentials ([src/capability.rs](../../src/capability.rs)). `validate_source_for` rejects a SAML source on Essentials and does not reject an OIDC `[sources]` entry ([src/edition.rs](../../src/edition.rs)). `source.write` and `user.write` are absent from `PLATFORM_ACTIONS`, so `action_available` is true for them on an Essentials build. Cargo's default features select `platform` ([Cargo.toml](../../Cargo.toml)). The check job's `cargo test --all-targets` line does not pass `--no-default-features`. A later step in that job builds Essentials and runs one CLI USB test. It does not name this function. This page does not claim an Essentials run.
 
@@ -29,7 +29,7 @@ The test calls `Fixture::new`, `Fixture::client`, `Fixture::user`, `Core::source
 | Upstream client | id `upstream-client`, method `ClientSecretBasic` |
 | First secret | `source_put` sends `client_secret` `source-client-secret`. That literal exists only in this fixture. |
 | Pinned JWKS | `core.jwks()` |
-| Signing key the mock uses | The active key from `meta/keys`, the same RS256 key riAuth generated |
+| Signing key the mock uses | The active key from `meta/keys`, the same RS256 key Auth by Rhein Industries generated |
 | Scopes | `openid`, `profile`, `email` |
 | Flags | `enabled` true, `auto_provision` true, `allow_admin_login` false, `groups` left at `Default`, `saml` absent, `oauth_profile` absent |
 | Trusted ACR | `urn:upstream:mfa` |
@@ -77,7 +77,7 @@ This test calls `Upstream::start` with no link token. `source_start` then passes
 
 On the empty overlay, the claims are `iss` equal to the ephemeral issuer, `sub` `subject-1`, `aud` the string `upstream-client`, `iat` `now()`, `exp` `now()` plus 300, `auth_time` `now()`, `nonce` copied from the authorization query, `email` `alice@example.test`, `email_verified` true, `name` `Upstream Alice`, and `acr` `urn:upstream:mfa`. `SigningKey::sign` with `access` false sets typ `JWT`. The test does not decode this token. The effects it checks are below.
 
-The signature verifies because the pinned JWKS is riAuth's own JWKS and the signer is riAuth's own active key. The fixture does not generate a separate upstream key pair.
+The signature verifies because the pinned JWKS is Auth by Rhein Industries' own JWKS and the signer is Auth by Rhein Industries' own active key. The fixture does not generate a separate upstream key pair.
 
 ## Assertions the test makes
 
@@ -146,7 +146,7 @@ riauth source finish --file deployment-private/source-transaction.json --yes
 
 ## What this fixture leaves open
 
-The issuer process is the in-process axum router. It serves only `POST /token` on loopback HTTP. No Okta, Entra, or Google OIDC tenant is connected. The ID token is signed with riAuth's own RS256 key and checked against riAuth's own JWKS.
+The issuer process is the in-process axum router. It serves only `POST /token` on loopback HTTP. No Okta, Entra, or Google OIDC tenant is connected. The ID token is signed with Auth by Rhein Industries' own RS256 key and checked against Auth by Rhein Industries' own JWKS.
 
 This function uses `ClientSecretBasic` only. `Source::validate` accepts `none`, `client_secret_basic`, and `client_secret_post`, and rejects other methods with `Source client authentication supports none, client_secret_basic and client_secret_post`. The test does not store `none` or `client_secret_post`. It does not send an encrypted ID token. [oidc-profiles.md](../oidc-profiles.md) says encrypted upstream ID tokens and upstream `private_key_jwt` remain unsupported. This page does not add a result for either one.
 
@@ -154,4 +154,4 @@ Account linking, manifest redaction, the OAuth-only profile, browser cookie bind
 
 ## Other D03 recipes
 
-Still without a recipe page: RADIUS, Workspace, Entra, Shared Signals, device trust, HTTPS client certificates, Vault Transit, Windows device login, the embedded reverse proxy, and shared-domain SSO. The [forward-auth](platform-forward-auth.md), [LDAP provider](platform-ldap-provider.md), [OIDC relying party](oidc-relying-party.md), [SAML IdP](platform-saml-idp.md), [LDAP import](ldap-import.md), [inbound SCIM](platform-inbound-scim.md), the [SAML source](platform-saml-source.md), and [outbound SCIM](platform-outbound-scim.md) recipes are separate. The SAML source IdP is the in-process `Upstream` helper, and no named external IdP is connected. The inbound SCIM client is in-process `oneshot`, and no named SCIM client is connected. The relying-party client is the in-tree axum fixture, and a named external relying party remains an open peer. The SAML IdP signer is xmlsec1, and a named service provider remains an open peer. The import page follows disposable loopback OpenLDAP, and a real Active Directory directory remains an open peer. Okta, Entra, and Google are not connected to this issuer fixture. The outbound SCIM peer is a second riAuth router on loopback HTTP, and no named SaaS directory is connected. D04 emergency runbooks and D05 acceptance are separate work. The [capability matrix](../capability-matrix.md) records the protocol limits those recipes still have to cite.
+Still without a recipe page: RADIUS, Workspace, Entra, Shared Signals, device trust, HTTPS client certificates, Vault Transit, Windows device login, the embedded reverse proxy, and shared-domain SSO. The [forward-auth](platform-forward-auth.md), [LDAP provider](platform-ldap-provider.md), [OIDC relying party](oidc-relying-party.md), [SAML IdP](platform-saml-idp.md), [LDAP import](ldap-import.md), [inbound SCIM](platform-inbound-scim.md), the [SAML source](platform-saml-source.md), and [outbound SCIM](platform-outbound-scim.md) recipes are separate. The SAML source IdP is the in-process `Upstream` helper, and no named external IdP is connected. The inbound SCIM client is in-process `oneshot`, and no named SCIM client is connected. The relying-party client is the in-tree axum fixture, and a named external relying party remains an open peer. The SAML IdP signer is xmlsec1, and a named service provider remains an open peer. The import page follows disposable loopback OpenLDAP, and a real Active Directory directory remains an open peer. Okta, Entra, and Google are not connected to this issuer fixture. The outbound SCIM peer is a second Auth by Rhein Industries router on loopback HTTP, and no named SaaS directory is connected. D04 emergency runbooks and D05 acceptance are separate work. The [capability matrix](../capability-matrix.md) records the protocol limits those recipes still have to cite.

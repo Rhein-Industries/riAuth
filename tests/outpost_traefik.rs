@@ -949,7 +949,7 @@ async fn traefik_forward_auth_real() {
     assert_eq!(signed_in.status(), 302);
     assert_eq!(signed_in.headers()["location"], target.as_str());
     let proxy = set_cookie(&signed_in, "riauth_proxy_");
-    // Identity headers, Authorization and riAuth cookies from the client never reach the app.
+    // Identity headers, Authorization and Auth by Rhein Industries cookies from the client never reach the app.
     let seen = http
         .get(&target)
         .header(
@@ -1046,7 +1046,7 @@ async fn traefik_forward_auth_real() {
             .unwrap(),
         "protected echo"
     );
-    // The issuer host serves riAuth but not its forward-auth endpoints.
+    // The issuer host serves Auth by Rhein Industries but not its forward-auth endpoints.
     for endpoint in ["traefik", "auth"] {
         let exposed = http
             .get(format!("{issuer_host}/outpost/dashboard/{endpoint}"))

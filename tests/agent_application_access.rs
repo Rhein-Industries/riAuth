@@ -1106,7 +1106,7 @@ fn the_application_policy_and_opt_in_are_checked_on_every_use() {
         "{}",
         refused.message
     );
-    // Proxy-client tokens never leave riAuth's outpost.
+    // Proxy-client tokens never leave the Auth by Rhein Industries outpost.
     #[cfg(feature = "platform")]
     {
         let proxy = riauth::outpost::Settings {
