@@ -121,8 +121,9 @@ fn reset_messages(f: &Fixture, username: &str) -> Vec<Value> {
         .into_iter()
         .filter_map(|(_, delivery)| {
             let body = delivery["body"].as_str()?;
-            (body.starts_with("Reset your Auth by Rhein Industries password") && body.contains(&marker))
-                .then_some(delivery)
+            (body.starts_with("Reset your Auth by Rhein Industries password")
+                && body.contains(&marker))
+            .then_some(delivery)
         })
         .collect()
 }

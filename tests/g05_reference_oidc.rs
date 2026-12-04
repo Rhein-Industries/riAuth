@@ -256,7 +256,9 @@ fn local_reference_rp_cutover_rehearsal() {
     );
     let (_, recovered_claims) = rp.sign_in(&f, &recovered);
     assert_eq!(recovered_claims["sub"], claims["sub"]);
-    eprintln!("G05-06 Auth by Rhein Industries recovery code accepted once; reused code denied; RP sub stable");
+    eprintln!(
+        "G05-06 Auth by Rhein Industries recovery code accepted once; reused code denied; RP sub stable"
+    );
 
     f.core.logout(&mfa).unwrap();
     assert!(f.core.userinfo(&text(&mfa_tokens, "access_token")).is_err());

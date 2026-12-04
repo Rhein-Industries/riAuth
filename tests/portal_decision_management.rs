@@ -240,7 +240,10 @@ async fn terminal_decision_receipt_stays_bound_to_original_browser_request() {
     )
     .await;
     assert_eq!(review.0, StatusCode::OK);
-    assert_eq!(review.2["application"], "Auth by Rhein Industries — My applications");
+    assert_eq!(
+        review.2["application"],
+        "Auth by Rhein Industries — My applications"
+    );
     assert_eq!(review.2["code"], first_code);
     assert_eq!(
         send(

@@ -37,8 +37,7 @@ const FORMAT_MISMATCH: &str = "Stored security agreement format requires a newer
 pub(crate) const POLICY_ABSENT: &str = "Stored security agreement does not record token lifetimes and password policy; stop every Auth by Rhein Industries process, back up, and run riauth-maintenance security-agreement-record --confirm-authentication-policy --confirm-rate-limits";
 const RATES_ABSENT: &str = "Stored security agreement does not record effective HTTP rate limits; stop every Auth by Rhein Industries process, back up, align every node's policy, and run riauth-maintenance security-agreement-record --confirm-authentication-policy --confirm-rate-limits";
 const AGREEMENT_ABSENT: &str = "Stored security agreement is absent; stop every Auth by Rhein Industries process, back up, and explicitly adopt with riauth-maintenance security-agreement-record --confirm-authentication-policy --confirm-rate-limits --adopt-missing-agreement";
-const PEERS_CONNECTED: &str =
-    "Stop every Auth by Rhein Industries process connected to this database before recording the security agreement";
+const PEERS_CONNECTED: &str = "Stop every Auth by Rhein Industries process connected to this database before recording the security agreement";
 const ISSUER_MISMATCH: &str = "Configured issuer does not match the initialized instance";
 
 /// Instance defaults that change an authentication decision. Per-client

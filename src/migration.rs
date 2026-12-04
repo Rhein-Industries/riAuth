@@ -1352,7 +1352,8 @@ fn membership_condition(formula: &Formula<'_>, negate: bool) -> Membership {
         .collect::<Vec<_>>();
     if maximal.len() > 2 {
         return Membership::Nonfactorable(
-            "needs more than two any-of group lists, which Auth by Rhein Industries cannot combine".to_owned(),
+            "needs more than two any-of group lists, which Auth by Rhein Industries cannot combine"
+                .to_owned(),
         );
     }
     let lists = maximal.iter().map(|y| rest & !y).collect::<Vec<_>>();
@@ -2102,7 +2103,9 @@ pub fn convert(input: Import) -> Result<Value> {
                         ItemKind::Source,
                         &id,
                         Classification::Unsupported,
-                        format!("Auth by Rhein Industries has no adapter for Authentik {family} sources"),
+                        format!(
+                            "Auth by Rhein Industries has no adapter for Authentik {family} sources"
+                        ),
                         "Replace this sign-in method or retire the source before the final export",
                     )
                     .block(format!(
@@ -3340,7 +3343,9 @@ fn rebuild_action(kind: ItemKind) -> &'static str {
             "Have the user set a new password through a managed reset; this system's hashes are not converted"
         }
         ItemKind::Totp => "Have the user enroll a new TOTP factor in Auth by Rhein Industries",
-        ItemKind::Passkey => "Have the user add a passkey in the Auth by Rhein Industries portal after signing in",
+        ItemKind::Passkey => {
+            "Have the user add a passkey in the Auth by Rhein Industries portal after signing in"
+        }
         ItemKind::Session => {
             "Users sign in again; plan relying-party sessions and offline token validators"
         }
