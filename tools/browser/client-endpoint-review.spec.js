@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { fixtureStartupMs, startFixture } from './fixture.js';
+import { boundHeaders, fixtureStartupMs, startFixture } from './fixture.js';
 
 let fixture, stopFixture;
 const reviewer = { username: 'endpoint-reviewer', password: 'reviewer fixture password 2026' };
@@ -17,7 +17,7 @@ test.beforeAll(async ({ request }) => {
     })).ok()).toBe(true);
   }
   for (const id of ['exact', 'stale', 'session', 'capability']) {
-    expect((await request.post(`${fixture.issuer}/api/clients`, { headers: bearer(), data: {
+    expect((await request.post(`${fixture.issuer}/api/clients`, { headers: await boundHeaders(request, fixture, `endpoint-review-client-${id}`), data: {
       client_id: `endpoint-${id}`, name: `Endpoints ${id}`, confidential: true,
       redirect_uris: ['https://endpoint.example.test/callback'], scopes: ['openid', 'profile'],
       settings: { post_logout_redirect_uris: ['https://endpoint.example.test/old-signed-out'],
@@ -193,7 +193,7 @@ test('exact endpoint review recovers bound requests once and preserves ordinary 
 test('draft revisions, credential rotation, expiry and safe authorization errors keep stale reviews closed', async ({ page, browser }) => {
   await signIn(page, fixture.admin); await draft(page, 'endpoint-stale');
   const revision = await page.locator('#endpoint-draft-revision').innerText();
-  expect((await page.request.patch(`${fixture.issuer}/api/clients/endpoint-stale`, { headers: bearer(), data: { name: 'Changed during draft' } })).ok()).toBe(true);
+  expect((await page.request.patch(`${fixture.issuer}/api/clients/endpoint-stale`, { headers: await boundHeaders(page.request, fixture, 'endpoint-review-stale-edit'), data: { name: 'Changed during draft' } })).ok()).toBe(true);
   await page.getByRole('button', { name: 'Refresh', exact: true }).click();
   await expect(page.getByLabel('I checked every callback, browser origin and logout URL, including removals.')).not.toBeChecked();
   await expect(page.locator('#endpoint-draft-revision')).toHaveText(revision);

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { fixtureStartupMs, startFixture } from './fixture.js';
+import { boundHeaders, fixtureStartupMs, startFixture } from './fixture.js';
 let stopFixture, fixture;
 test.beforeAll(async () => {
   test.setTimeout(fixtureStartupMs + 5000);
@@ -105,7 +105,7 @@ test('the one-time secret is dropped when the session ends or the account change
 
   // Another administrator: the new session never renders the previous one's secret.
   const ops = { username: 'ops', password: 'another fixture administrator 2026' };
-  const created = await page.request.post(`${fixture.issuer}/api/users`, { headers: bearer(), data: { ...ops, admin: true } });
+  const created = await page.request.post(`${fixture.issuer}/api/users`, { headers: await boundHeaders(page.request, fixture, 'admin-create-ops'), data: { ...ops, admin: true } });
   expect(created.ok()).toBe(true);
   await portalSignOut(other);
   await portalSignIn(other, fixture.admin);
@@ -189,7 +189,7 @@ test('focus erases a one-time secret before the session check answers', async ({
   // An idle tab returns after another administrator signed in from a second tab.
   secret = await createWebApp(page, 'Idle one', 'https://idle-one.example.com/callback');
   const idle = { username: 'idle-admin', password: 'idle tab fixture administrator 2026' };
-  const created = await page.request.post(`${fixture.issuer}/api/users`, { headers: bearer(), data: { ...idle, admin: true } });
+  const created = await page.request.post(`${fixture.issuer}/api/users`, { headers: await boundHeaders(page.request, fixture, `admin-create-${idle.username}`), data: { ...idle, admin: true } });
   expect(created.ok()).toBe(true);
   const other = await context.newPage();
   await portalSignOut(other);
