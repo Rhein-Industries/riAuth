@@ -199,7 +199,7 @@ pub struct ProviderSettings {
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub implicit_consent: bool,
     /// Owners may approve their agents' access to this application. Each approval
-    /// is separate from Auth by Rhein Industries management permissions and is checked on every use.
+    /// is separate from riAuth management permissions and is checked on every use.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub agent_access: bool,
 }
