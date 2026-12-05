@@ -3,7 +3,9 @@ import { readFileSync } from 'node:fs';
 
 const html = readFileSync(new URL('../../src/portal/admin.html', import.meta.url), 'utf8').replaceAll('__BASE__', '/');
 const script = readFileSync(new URL('../../src/portal/admin.js', import.meta.url), 'utf8');
-const grantScript = readFileSync(new URL('../../src/portal/grant-review.js', import.meta.url), 'utf8');
+// admin.js calls every review module it loads, so the mount serves each one admin.html lists.
+const reviewScripts = new Map([...html.matchAll(/portal\/assets\/([a-z-]+-review\.js)/g)].map(([, name]) => [
+  `/portal/assets/${name}`, readFileSync(new URL(`../../src/portal/${name}`, import.meta.url), 'utf8')]));
 const origin = 'http://127.0.0.1:9876';
 
 async function mountAdmin(page, { workflows = [], plan, apply } = {}) {
@@ -14,11 +16,12 @@ async function mountAdmin(page, { workflows = [], plan, apply } = {}) {
     const json = (value) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(value) });
     if (path === '/admin') return route.fulfill({ status: 200, contentType: 'text/html', body: html });
     if (path === '/portal/assets/admin.js') return route.fulfill({ status: 200, contentType: 'text/javascript', body: script });
-    if (path === '/portal/assets/grant-review.js') return route.fulfill({ status: 200, contentType: 'text/javascript', body: grantScript });
+    if (reviewScripts.has(path)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: reviewScripts.get(path) });
     if (path === '/portal/assets/capabilities.js') return route.fulfill({ status: 200, contentType: 'text/javascript', body:
       'window.RiAuthCapabilities={refresh:async()=>{},compiled:()=>false,usable:()=>false,apply:()=>{}};' });
     if (path.startsWith('/portal/assets/')) return route.fulfill({ status: 200, body: '' });
-    if (path === '/api/admin/session') return json({ user: { id: 'admin-id', username: 'admin', display_name: 'Admin', admin: true }, edition: 'platform', revision: 0 });
+    // admin.js keeps drafts only while session_marker stays the same across refreshes.
+    if (path === '/api/admin/session') return json({ user: { id: 'admin-id', username: 'admin', display_name: 'Admin', admin: true }, session_marker: 'workflow-editor-session-marker-00000000000', edition: 'platform', revision: 0 });
     if (path === '/api/admin/workflows/plan') return json(await plan(route.request().postDataJSON()));
     if (path === '/api/admin/workflows/apply') return json(await apply(route.request().postDataJSON()));
     if (path === '/api/admin/workflows') return json(workflows);

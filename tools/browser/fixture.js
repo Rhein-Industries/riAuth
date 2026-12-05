@@ -79,3 +79,13 @@ export async function startRelyingParty() {
   }
   throw new Error('No loopback port was free on both 127.0.0.1 and ::1 after 5 attempts');
 }
+
+// Headers for a management write that the server binds to a retry key and the live state
+// revision (user, group and client creation and updates). The revision is read immediately before
+// the write, so an earlier write in the same fixture cannot leave If-Match stale.
+export async function boundHeaders(request, fixture, key) {
+  const authorization = `Bearer ${fixture.token}`;
+  const state = await request.get(`${fixture.issuer}/api/state/revision`, { headers: { authorization } });
+  if (!state.ok()) throw new Error(`Reading the state revision failed: ${state.status()}`);
+  return { authorization, 'if-match': `"${(await state.json()).revision}"`, 'idempotency-key': key };
+}
