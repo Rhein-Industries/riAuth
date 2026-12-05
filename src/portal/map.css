@@ -2,8 +2,8 @@
 .map-note { font-size: 12px; line-height: 1.65; color: #687086; }
 .map-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 16px 0; }
 .map-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: #687086; }
-.map-filters input { height: 36px; min-width: 140px; border: 1px solid #e1e4ee; border-radius: 7px; padding: 0 8px; background: #fff; color: #202537; }
-.map-frame { margin: 8px 0 12px; border-radius: 12px; overflow: hidden; background: #e6eef6; }
+.map-filters input { height: 36px; min-width: 140px; border: 1px solid #e1e4ee; border-radius: var(--radius-sm); padding: 0 8px; background: #fff; color: #202537; }
+.map-frame { margin: 8px 0 12px; border-radius: var(--radius-md); overflow: hidden; background: #e6eef6; }
 #event-map { display: block; width: 100%; height: auto; }
 #event-map .ocean { fill: #e6eef6; }
 #event-map .graticule line { stroke: #c5d0de; stroke-width: 0.35; }
