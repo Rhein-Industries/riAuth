@@ -225,6 +225,9 @@ test('portal password and TOTP sign-in is accessible and keeps cookies out of Ja
   await page.keyboard.press('Tab');
   expect(await focusedId(page)).toBe('login-password');
   await page.keyboard.type(user.password);
+  // The password's Show control comes next in the tab order.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   expect(await focusedId(page)).toBe('login-otp');
   await page.keyboard.type(totp(user.totp_secret));
@@ -765,6 +768,9 @@ test('empty required interaction code identifies its field without a request', a
   await page.keyboard.press('Tab');
   expect(await focusedId(page)).toBe('signin-password');
   await page.keyboard.type(fixture.users.bob.password);
+  // The password's Show control comes next in the tab order.
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeFocused();
   await page.keyboard.press('Tab');
   expect(await focusedId(page)).toBe('signin-otp');
   await page.keyboard.press('Enter');
