@@ -266,7 +266,7 @@ fn exercise(xmlsec: Option<&Path>) {
     .unwrap();
     let keys: crypto::Keys = f.core.store.get("meta", "keys").unwrap().unwrap();
     let sp = PKey::private_key_from_pem(keys.active.pem.as_bytes()).unwrap();
-    let sp_cert = saml_tests::cert(&sp, "riAuth source SP");
+    let sp_cert = saml_tests::cert(&sp, "Auth by Rhein Industries source SP");
     let mut source = Source {
         saml: Some(Settings {
             slo_redirect_url: None,
@@ -627,7 +627,7 @@ fn install_saml(f: &Fixture) -> (Source, Upstream) {
             slo_redirect_url: None,
             slo_post_url: None,
             signing_key: "signing".into(),
-            sp_certificate_pem: saml_tests::cert(&sp, "riAuth source SP"),
+            sp_certificate_pem: saml_tests::cert(&sp, "Auth by Rhein Industries source SP"),
             idp_certificates_pem: vec![upstream.cert.clone()],
             name_id_format: NameIdFormat::Persistent,
             name_attribute: Some("display".into()),

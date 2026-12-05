@@ -189,7 +189,7 @@ internal static class WinSecurity
             Marshal.Copy(bytes, 0, input.Data, bytes.Length);
             DataBlob output;
             var ok = encrypt
-                ? CryptProtectData(ref input, "riAuth Windows device secret", IntPtr.Zero,
+                ? CryptProtectData(ref input, "Auth by Rhein Industries Windows device secret", IntPtr.Zero,
                     IntPtr.Zero, IntPtr.Zero, LocalMachine | UiForbidden, out output)
                 : CryptUnprotectData(ref input, IntPtr.Zero, IntPtr.Zero,
                     IntPtr.Zero, IntPtr.Zero, UiForbidden, out output);

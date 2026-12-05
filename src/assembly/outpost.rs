@@ -302,7 +302,7 @@ impl Core {
         match self.outpost_auth(id, peer, &forwarded) {
             Ok((body, mut output)) => {
                 // Traefik deletes the client's `Cookie` and copies this one only when present,
-                // so the application never receives riAuth cookies.
+                // so the application never receives Auth by Rhein Industries cookies.
                 if let Some(cookie) = output
                     .remove("x-riauth-app-cookie")
                     .filter(|value| !value.is_empty())

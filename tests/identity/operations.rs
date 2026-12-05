@@ -629,7 +629,7 @@ fn authentik_import_preserves_exported_subjects_and_blocks_incomplete_translatio
     assert_eq!(classified("group", "engineering"), ["convertible"]);
     assert_eq!(classified("subject", "app"), ["exact"]);
     // The exported mapping is sub-free; its direct-group claim needs the reviewed
-    // translation above because riAuth includes ancestor groups.
+    // translation above because Auth by Rhein Industries includes ancestor groups.
     assert_eq!(
         classified("property_mapping", "app/profile-mapping"),
         ["manual"]
@@ -1276,12 +1276,12 @@ fn authentik_preflight_keeps_or_blocks_each_exported_issuer() {
             "wiki":client("https://auth.example.test/application/o/wiki/"),
             // Another application's issuer: its relying party would see a different issuer.
             "chat":client("https://auth.example.test/application/o/wiki-chat/"),
-            // One global Authentik issuer, but riAuth serves a non-primary issuer for one client.
+            // One global Authentik issuer, but Auth by Rhein Industries serves a non-primary issuer for one client.
             "grafana":client("https://auth.example.test/"),
             "vault":client("https://auth.example.test/"),
             // Authentik's global issuer ends in a slash; this one would differ from it.
             "docs":client("https://auth.example.test"),
-            // Shares riAuth's discovery URL without being riAuth's issuer.
+            // Shares the Auth by Rhein Industries discovery URL without being the Auth by Rhein Industries issuer.
             "git":client("https://id.example.test/"),
             "legacy":client("https://auth.example.test/application/o/legacy/"),
             "odd":client("https://auth.example.test/application/o/odd/")}});
@@ -1303,8 +1303,8 @@ fn authentik_preflight_keeps_or_blocks_each_exported_issuer() {
     for blocker in [
         "chat: reviewed issuer does not match the exported per_provider issuer",
         "docs: reviewed issuer does not match the exported global issuer",
-        "Issuer https://auth.example.test/: several providers share it, but it is not riAuth's issuer",
-        "git: issuer collides with riAuth's own issuer",
+        "Issuer https://auth.example.test/: several providers share it, but it is not the Auth by Rhein Industries issuer",
+        "git: issuer collides with Auth by Rhein Industries' own issuer",
         "legacy: export issuer_mode so the reviewed issuer can be checked",
         "odd: unknown issuer mode per_tenant",
     ] {
@@ -1317,7 +1317,7 @@ fn authentik_preflight_keeps_or_blocks_each_exported_issuer() {
             report["blockers"]
         );
     }
-    // Serving the shared global issuer as riAuth's own issuer keeps it for every provider.
+    // Serving the shared global issuer as Auth by Rhein Industries' own issuer keeps it for every provider.
     let mut shared = input.clone();
     shared["issuer"] = json!("https://auth.example.test/");
     shared["providers"] = json!([
@@ -1360,7 +1360,7 @@ fn authentik_application_bindings_convert_exactly_or_block() {
         ("docs", json!("any"), &[], json!({})),
         ("hr", Value::Null, &[], json!({})),
         // Adversarial: acknowledgements and reviewed restrictions never clear a condition
-        // riAuth cannot keep: disjoint user lists, several users in all mode, an unknown mode,
+        // Auth by Rhein Industries cannot keep: disjoint user lists, several users in all mode, an unknown mode,
         // and required expression or expiring conditions.
         (
             "roster",
@@ -1409,7 +1409,7 @@ fn authentik_application_bindings_convert_exactly_or_block() {
         // Any mode without groups: positive users become the users allow-list.
         binding("desk-carol", json!({"user":3})),
         binding("desk-dave", json!({"user":4})),
-        // Alternatives riAuth cannot OR with the converted groups narrow access once acknowledged.
+        // Alternatives Auth by Rhein Industries cannot OR with the converted groups narrow access once acknowledged.
         binding("chat-staff", json!({"group":"g-staff"})),
         binding("chat-bob", json!({"user":2})),
         binding("chat-ops", json!({"group":"g-ops","negate":true})),
@@ -1502,7 +1502,7 @@ fn authentik_application_bindings_convert_exactly_or_block() {
     ] {
         assert_eq!(findings(&report, PolicyBinding, id), [expected], "{id}");
     }
-    // Acknowledged or not, a condition riAuth cannot keep stays a blocker.
+    // Acknowledged or not, a condition Auth by Rhein Industries cannot keep stays a blocker.
     for id in [
         "roster-alice",
         "pair-alice",
@@ -1779,7 +1779,7 @@ fn authentik_membership_expressions_factor_into_two_lists_or_block() {
             format!("return {staff} or request.user.is_superuser"),
         ),
         ("comment", format!("return {staff}  # or {ops}")),
-        // Python would decode this escape to "staff"; riAuth never evaluates escapes.
+        // Python would decode this escape to "staff"; Auth by Rhein Industries never evaluates escapes.
         (
             "escape",
             "return ak_is_group_member(request.user, name=\"st\\u0061ff\")".to_owned(),
@@ -1958,7 +1958,7 @@ fn authentik_membership_expressions_factor_into_two_lists_or_block() {
             vec![policy("acked", "negor")],
             vec!["acked-policy"],
         ),
-        // riAuth ANDs at most two any-of lists per client.
+        // Auth by Rhein Industries ANDs at most two any-of lists per client.
         app(
             "threebind",
             "all",
@@ -2416,7 +2416,7 @@ fn authentik_scope_mappings_convert_exact_claims_or_block() {
     let offline = "# This scope grants the application a refresh token that can be used to refresh user data\n# and let the application access authentik without the users interaction\nreturn {}\n";
     let api = "# This scope grants the application the ability to access the authentik API\n# on behalf of the authorizing user\nreturn {}\n";
     let entitlements = "entitlements = [entitlement.name for entitlement in request.user.app_entitlements(provider.application)]\nreturn {\n    \"entitlements\": entitlements,\n    \"roles\": entitlements,\n}\n";
-    // Authentik's current profile mapping calls helpers riAuth never evaluates.
+    // Authentik's current profile mapping calls helpers Auth by Rhein Industries never evaluates.
     let profile_main = "avatar = request.user.avatar\nreturn delete_none_values({\n    \"name\": request.user.name,\n    \"given_name\": ak_obj_attr(request.user, \"given_name\", \"name\"),\n    \"preferred_username\": request.user.username,\n})\n";
     let mapping = |pk: &str, scope: &str, expression: &str| json!({"pk":pk,"managed":null,"name":format!("mapping {pk}"),"scope_name":scope,"expression":expression});
     let mappings = json!([
@@ -2475,7 +2475,7 @@ fn authentik_scope_mappings_convert_exact_claims_or_block() {
             vec![],
             json!([]),
         ),
-        // riAuth reports its own verification state, so acknowledging the email mapping is a choice.
+        // Auth by Rhein Industries reports its own verification state, so acknowledging the email mapping is a choice.
         (
             "mailack",
             vec!["m-openid", "m-email"],
@@ -2651,7 +2651,7 @@ fn authentik_scope_mappings_convert_exact_claims_or_block() {
         {"scope":"department","claim":"login","source":{"type":"username"}}])
     );
 
-    // An empty name, a missing email or an ancestor group changes the value riAuth would return.
+    // An empty name, a missing email or an ancestor group changes the value Auth by Rhein Industries would return.
     let inexact = json!([
         user(1, "alice", "Alice", "alice@example.test", &["g-staff"]),
         user(3, "carol", "", "", &["g-child"])
@@ -3106,7 +3106,7 @@ fn authentik_reimport_keeps_verified_accounts_and_never_moves_identities() {
     let state = f.core.export_state(&f.admin).unwrap()["manifest"].clone();
 
     // Authentik renamed Alice and gave her old name to a new account. The verified account keeps
-    // its immutable riAuth username; the new account may not take it.
+    // its immutable Auth by Rhein Industries username; the new account may not take it.
     let renamed = || user(42, "alice.smith", "alice@example.test", json!({}));
     let report = convert(bundle(
         json!([
@@ -3121,7 +3121,7 @@ fn authentik_reimport_keeps_verified_accounts_and_never_moves_identities() {
     assert_eq!(findings(&report, User, "alice"), [(Unsupported, true)]);
     assert!(blocks(
         &report,
-        "alice: username already belongs to another riAuth account"
+        "alice: username already belongs to another Auth by Rhein Industries account"
     ));
     assert!(draft_user(&report, "authentik-44").is_none());
     assert_eq!(
@@ -3176,13 +3176,13 @@ fn authentik_reimport_keeps_verified_accounts_and_never_moves_identities() {
     );
     assert!(blocks(
         &report,
-        "alice.smith: rename of riAuth account authentik-42 is not backed by a recorded Authentik UUID"
+        "alice.smith: rename of Auth by Rhein Industries account authentik-42 is not backed by a recorded Authentik UUID"
     ));
     assert!(draft_user(&report, "authentik-42").is_none());
     let report = convert(bundle(json!([renamed(), bob]), Some(&other)));
     assert!(blocks(
         &report,
-        "alice.smith: riAuth account authentik-42 records a different Authentik account"
+        "alice.smith: Auth by Rhein Industries account authentik-42 records a different Authentik account"
     ));
 
     // A subject the target issued never changes or moves to another account.
@@ -3196,11 +3196,11 @@ fn authentik_reimport_keeps_verified_accounts_and_never_moves_identities() {
     ));
     assert!(blocks(
         &report,
-        "alice.smith/mail: subject of an existing riAuth account would change"
+        "alice.smith/mail: subject of an existing Auth by Rhein Industries account would change"
     ));
     assert!(blocks(
         &report,
-        "bob/mail: subject belongs to another riAuth account"
+        "bob/mail: subject belongs to another Auth by Rhein Industries account"
     ));
 
     // An upstream identity linked to one account never moves to another.
@@ -3220,7 +3220,7 @@ fn authentik_reimport_keeps_verified_accounts_and_never_moves_identities() {
     assert!(findings(&report, SourceLink, "bob/corp").contains(&(Unsupported, true)));
     assert!(blocks(
         &report,
-        "bob/corp: source link belongs to another riAuth account"
+        "bob/corp: source link belongs to another Auth by Rhein Industries account"
     ));
     assert_eq!(report["draft"]["source_links"], json!([]));
 }
@@ -3245,7 +3245,7 @@ fn authentik_plan_rejects_target_identity_claimed_after_export() {
     assert!(manifest.target_state_fingerprint.is_some());
     let stale_plan = f.core.plan_state(&f.admin, manifest.clone()).unwrap();
 
-    // Another Authentik account claims the same riAuth ID and username after conversion.
+    // Another Authentik account claims the same Auth by Rhein Industries ID and username after conversion.
     // The stale manifest must never overwrite its recorded UUID at planning time.
     let claimant: riauth::state::Manifest = serde_json::from_value(json!({
         "api_version":"riauth/v1", "users":[{"id":"authentik-42","username":"alice",
@@ -3592,7 +3592,7 @@ fn authentik_reimport_preserves_proven_issuer_subject_bindings() {
     }));
     assert!(!blocks(
         &collided,
-        "erin: username already belongs to another riAuth account"
+        "erin: username already belongs to another Auth by Rhein Industries account"
     ));
     ambiguous(
         json!({
@@ -4494,7 +4494,7 @@ fn migration_inventory_classifies_every_declared_element_and_never_yields_a_mani
             .collect::<Vec<_>>();
         json!({"api_version": "riauth.migration-inventory/v1", "system": system, "elements": elements})
     };
-    // Directory systems keep users, groups and (for LDAP) password checks on riAuth's live
+    // Directory systems keep users, groups and (for LDAP) password checks on the Auth by Rhein Industries live
     // directory adapters; nothing else, and nothing from other systems, has a route.
     let routed = |system: &str, kind: ItemKind| match (system, kind) {
         ("authentik", _) => Some(Manual),
@@ -4730,7 +4730,7 @@ fn migration_inventory_classifies_source_native_kinds_as_unsupported() {
         .unwrap();
     assert_eq!(
         role.blocker.as_deref(),
-        Some("keycloak role admin: no riAuth converter; rebuild or retire it")
+        Some("keycloak role admin: no Auth by Rhein Industries converter; rebuild or retire it")
     );
     assert!(role.reason.contains("keycloak role elements") && role.action.contains("retire it"));
     // Only source-native findings carry the field, so Authentik reports are unchanged.
@@ -4828,7 +4828,7 @@ fn migration_inventory_classifies_source_native_kinds_as_unsupported() {
             json!([{"source_kind": 7, "id": secret}]),
             "Invalid migration inventory",
         ),
-        // `kind` stays the closed riAuth taxonomy.
+        // `kind` stays the closed Auth by Rhein Industries taxonomy.
         (
             json!([{"kind": "realm", "id": "master"}]),
             "Invalid migration inventory",

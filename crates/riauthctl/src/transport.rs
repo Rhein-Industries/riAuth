@@ -640,7 +640,7 @@ fn management_base(document: &Value) -> Result<String> {
     let base = token
         .strip_suffix("/oauth/token")
         .filter(|base| !base.is_empty())
-        .context("Discovery token_endpoint is not a riAuth endpoint")?;
+        .context("Discovery token_endpoint is not an Auth by Rhein Industries endpoint")?;
     validate_server_url(base)?;
     for (field, suffix) in [
         ("authorization_endpoint", "/oauth/authorize"),

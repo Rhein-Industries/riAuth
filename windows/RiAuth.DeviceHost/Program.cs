@@ -53,7 +53,7 @@ internal static class Program
                     var (password, otp) = ReadProof();
                     await client.LoginAsync(Protocol.Issuer(options.Required("issuer")),
                         password, otp, CancellationToken.None);
-                    Console.WriteLine("online riAuth assertion verified; no Windows OS logon performed");
+                    Console.WriteLine("online Auth by Rhein Industries assertion verified; no Windows OS logon performed");
                     break;
                 case "cp-account":
                     options.Only();
@@ -118,12 +118,12 @@ internal static class Program
         }
         catch (HttpRequestException)
         {
-            Console.Error.WriteLine("riAuth is unreachable; access denied and local state retained");
+            Console.Error.WriteLine("Auth by Rhein Industries is unreachable; access denied and local state retained");
             return 3;
         }
         catch (OperationCanceledException)
         {
-            Console.Error.WriteLine("riAuth timed out; access denied and local state retained");
+            Console.Error.WriteLine("Auth by Rhein Industries timed out; access denied and local state retained");
             return 3;
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException

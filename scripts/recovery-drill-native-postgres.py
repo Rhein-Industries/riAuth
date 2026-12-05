@@ -198,7 +198,7 @@ def main(binary, fixture, pg_bin, out):
 
     def fence():
         require(service is None or service.poll() is not None,
-                "fence refuses physical restore while a riAuth writer is running")
+                "fence refuses physical restore while an Auth by Rhein Industries writer is running")
 
     def lineage():
         return {"system_identifier": sql("select system_identifier from pg_control_system()"),

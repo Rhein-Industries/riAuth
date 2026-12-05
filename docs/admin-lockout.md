@@ -44,8 +44,8 @@ Break-glass also refuses an unproven or operator-exposed account unless
 Neither drill created an exposed account.
 
 `recover-admin` opens the store itself. On PostgreSQL it refuses with
-`Stop every riAuth process connected to this database before administrator recovery`
-when another riAuth session is still connected. On redb, a second opener fails
+`Stop every Auth by Rhein Industries process connected to this database before administrator recovery`
+when another Auth by Rhein Industries session is still connected. On redb, a second opener fails
 with `storage_owned`. The serving commands in this page run against the
 process that is already up.
 

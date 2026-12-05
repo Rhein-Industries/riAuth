@@ -53,7 +53,7 @@ pub enum Status {
     Pending,
     /// Leased by one worker for a single dispatch attempt.
     Running,
-    /// The target reported the linked account inactive after riAuth's request,
+    /// The target reported the linked account inactive after the Auth by Rhein Industries request,
     /// or a reviewed SCIM job already delivered that state.
     Delivered,
     /// The account was enabled again before dispatch; nothing was sent.
@@ -75,7 +75,7 @@ impl Status {
     }
 }
 
-/// What an operator saw at the target for a write whose effect riAuth could
+/// What an operator saw at the target for a write whose effect Auth by Rhein Industries could
 /// not verify.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
@@ -89,7 +89,7 @@ pub enum Observed {
 }
 
 /// An operator's attestation that closed an ambiguity. It is evidence, not a
-/// delivery: riAuth never verified it and never reports it as succeeded.
+/// delivery: Auth by Rhein Industries never verified it and never reports it as succeeded.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Resolution {
     pub observed: Observed,
@@ -219,7 +219,7 @@ pub struct Deactivation {
     /// Cleared when a later attempt reads the account again.
     #[serde(default)]
     pub uncertain: bool,
-    /// Operator attestation that closed an ambiguity riAuth could not resolve.
+    /// Operator attestation that closed an ambiguity Auth by Rhein Industries could not resolve.
     #[serde(default)]
     pub resolution: Option<Resolution>,
     #[serde(default)]

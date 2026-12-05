@@ -41,7 +41,7 @@ pub struct Import {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub expression_policies: Option<Value>,
     /// Complete export of `/api/v3/propertymappings/provider/scope/`. Scope mappings that return a
-    /// plain dictionary of values riAuth reproduces exactly become claim mappings; the preflight
+    /// plain dictionary of values Auth by Rhein Industries reproduces exactly become claim mappings; the preflight
     /// never executes a mapping or reports its text.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scope_mappings: Option<Value>,
@@ -131,7 +131,7 @@ pub enum ItemKind {
     Logout,
     Application,
     Manifest,
-    /// A declared inventory element of a source-native type with no riAuth kind; see `source_kind`.
+    /// A declared inventory element of a source-native type with no Auth by Rhein Industries kind; see `source_kind`.
     SourceNative,
 }
 /// One preflight finding. It never contains credential values.
@@ -353,12 +353,12 @@ struct Account {
     pk: String,
     /// Authentik's random account UUID, the stable evidence that two exports name one account.
     uuid: Option<String>,
-    /// Username in riAuth: the exported one, or the immutable name of the verified account.
+    /// Username in Auth by Rhein Industries: the exported one, or the immutable name of the verified account.
     name: String,
     display_name: String,
     email: Option<String>,
 }
-/// Accounts to convert, by username. riAuth never rewrites a username, name or email, so an account
+/// Accounts to convert, by username. Auth by Rhein Industries never rewrites a username, name or email, so an account
 /// it cannot store unchanged is reported and left out, as are Authentik's internal service
 /// accounts, which back its own outposts, and its temporary accounts, which it deletes.
 fn accounts(p: &mut Preflight, users: &[Value]) -> Result<BTreeMap<String, Account>> {
@@ -373,7 +373,7 @@ fn accounts(p: &mut Preflight, users: &[Value]) -> Result<BTreeMap<String, Accou
         if user["type"] == "internal_service_account" {
             p.add(ItemKind::User, username, Classification::Unsupported,
                 "Authentik manages this internal service account for its own outposts; it is not converted",
-                "Deploy riAuth outposts or agents for the integrations it served; its tokens never carry over");
+                "Deploy Auth by Rhein Industries outposts or agents for the integrations it served; its tokens never carry over");
             continue;
         }
         // Authentik deletes generated accounts once they expire or their session ends.
@@ -401,7 +401,7 @@ fn accounts(p: &mut Preflight, users: &[Value]) -> Result<BTreeMap<String, Accou
             .and_then(|_| email.as_deref().map_or(Ok(()), validate_email))
         {
             p.add(ItemKind::User, username, Classification::Unsupported,
-                format!("riAuth cannot keep this account's username, name or email unchanged ({}); identities are never rewritten", error.message),
+                format!("Auth by Rhein Industries cannot keep this account's username, name or email unchanged ({}); identities are never rewritten", error.message),
                 "Correct the account in Authentik before the final export, coordinating a username change with every relying party that stores it, or retire the account")
                 .block(format!("{username}: account cannot be represented unchanged"));
             continue;
@@ -423,8 +423,8 @@ fn accounts(p: &mut Preflight, users: &[Value]) -> Result<BTreeMap<String, Accou
     Ok(accounts)
 }
 
-/// Match converted accounts with those the target instance already holds. riAuth IDs and
-/// usernames are immutable, so an account Authentik renamed keeps its riAuth username, but only
+/// Match converted accounts with those the target instance already holds. Auth by Rhein Industries IDs and
+/// usernames are immutable, so an account Authentik renamed keeps its Auth by Rhein Industries username, but only
 /// when the recorded Authentik UUID proves it is the same account. No username is ever given to
 /// another account, and an account without that evidence, or with other evidence, blocks.
 fn continuity(p: &mut Preflight, accounts: &mut BTreeMap<String, Account>, state: &Manifest) {
@@ -442,12 +442,12 @@ fn continuity(p: &mut Preflight, accounts: &mut BTreeMap<String, Account>, state
     for (username, account) in accounts.iter_mut() {
         let id = format!("authentik-{}", account.pk);
         let Some(existing) = by_id.get(id.as_str()) else {
-            // A new account may not take a name another riAuth account holds.
+            // A new account may not take a name another Auth by Rhein Industries account holds.
             if let Some(holder) = holders.get(username.as_str()) {
                 p.add(ItemKind::User, username, Classification::Unsupported,
-                    format!("The username already belongs to riAuth account {holder}; riAuth never gives a username to another account"),
+                    format!("The username already belongs to Auth by Rhein Industries account {holder}; Auth by Rhein Industries never gives a username to another account"),
                     "Rename one of the accounts in Authentik before the final export, coordinating the change with every relying party that stores it")
-                    .block(format!("{username}: username already belongs to another riAuth account"));
+                    .block(format!("{username}: username already belongs to another Auth by Rhein Industries account"));
                 blocked.push(username.clone());
             }
             continue;
@@ -459,21 +459,21 @@ fn continuity(p: &mut Preflight, accounts: &mut BTreeMap<String, Account>, state
         let verified = recorded.is_some() && recorded == account.uuid.as_deref();
         if recorded.is_some() && !verified {
             p.add(ItemKind::User, username, Classification::Unsupported,
-                format!("riAuth account {id} records a different Authentik account, so this export is not its source"),
-                "Convert the export of the Authentik instance this riAuth instance was migrated from")
-                .block(format!("{username}: riAuth account {id} records a different Authentik account"));
+                format!("Auth by Rhein Industries account {id} records a different Authentik account, so this export is not its source"),
+                "Convert the export of the Authentik instance this Auth by Rhein Industries instance was migrated from")
+                .block(format!("{username}: Auth by Rhein Industries account {id} records a different Authentik account"));
             blocked.push(username.clone());
         } else if existing.username != *username {
             if verified {
                 p.add(ItemKind::User, username, Classification::Convertible,
-                    format!("Authentik renamed this account from {}; riAuth usernames are immutable, so verified account {id} keeps the username {}", existing.username, existing.username),
-                    format!("Tell the person to sign in to riAuth as {}", existing.username));
+                    format!("Authentik renamed this account from {}; Auth by Rhein Industries usernames are immutable, so verified account {id} keeps the username {}", existing.username, existing.username),
+                    format!("Tell the person to sign in to Auth by Rhein Industries as {}", existing.username));
                 account.name = existing.username.clone();
             } else {
                 p.add(ItemKind::User, username, Classification::Unsupported,
-                    format!("Authentik renamed this account from {}, but riAuth account {id} records no Authentik UUID that proves it is the same account", existing.username),
-                    "Rename it back in Authentik before the final export, or retire the riAuth account explicitly; riAuth never adopts an account by its numeric ID alone")
-                    .block(format!("{username}: rename of riAuth account {id} is not backed by a recorded Authentik UUID"));
+                    format!("Authentik renamed this account from {}, but Auth by Rhein Industries account {id} records no Authentik UUID that proves it is the same account", existing.username),
+                    "Rename it back in Authentik before the final export, or retire the Auth by Rhein Industries account explicitly; Auth by Rhein Industries never adopts an account by its numeric ID alone")
+                    .block(format!("{username}: rename of Auth by Rhein Industries account {id} is not backed by a recorded Authentik UUID"));
                 blocked.push(username.clone());
             }
         }
@@ -554,7 +554,7 @@ fn verify_links(
             .collect::<BTreeSet<_>>();
         let (reason, action, blocker) = if replaced.is_empty() {
             (
-                "The link names a riAuth source that no applied source resolution provides; it was not applied",
+                "The link names an Auth by Rhein Industries source that no applied source resolution provides; it was not applied",
                 "Resolve the Authentik source it replaces in source_resolutions, or link the account after cutover",
                 format!("{id}: source link names no applied source resolution"),
             )
@@ -577,13 +577,13 @@ fn verify_links(
                 continue;
             } else if exported.is_empty() {
                 (
-                    "No exported connection links this account to the source; riAuth never creates a link the export does not show",
+                    "No exported connection links this account to the source; Auth by Rhein Industries never creates a link the export does not show",
                     "Remove the link and have the user link the source after signing in, or export the connections again",
                     format!("{id}: source link is not backed by an exported connection"),
                 )
             } else {
                 (
-                    "The link's subject differs from the exported connection's identifier; riAuth never moves an upstream identity to another subject",
+                    "The link's subject differs from the exported connection's identifier; Auth by Rhein Industries never moves an upstream identity to another subject",
                     "Use the exported identifier, or remove the link",
                     format!("{id}: source link subject differs from the exported connection"),
                 )
@@ -616,12 +616,12 @@ fn verify_links(
             || link.subject.chars().any(char::is_control)
         {
             p.add(ItemKind::SourceLink, id, Classification::Unsupported,
-                "The exported identifier is empty, longer than 255 bytes or contains control characters, so it cannot be a riAuth source subject",
+                "The exported identifier is empty, longer than 255 bytes or contains control characters, so it cannot be an Auth by Rhein Industries source subject",
                 "Have the user link the source again after signing in")
                 .block(format!("{}/{}: exported identifier is not a valid source subject", link.username, link.source));
         } else if claims[&(link.source.as_str(), link.subject.as_str())] > 1 {
             p.add(ItemKind::SourceLink, id, Classification::Unsupported,
-                "The same upstream identity is connected to several exported accounts; riAuth never merges identities",
+                "The same upstream identity is connected to several exported accounts; Auth by Rhein Industries never merges identities",
                 "Remove all but one of these connections in Authentik before the final export")
                 .block(format!("{}: one upstream identity is linked to several accounts", link.source));
         } else if !applied
@@ -709,7 +709,7 @@ enum ClaimValue {
     DirectGroups,
 }
 
-/// The scope mappings riAuth converts: comment and blank lines, then one statement
+/// The scope mappings Auth by Rhein Industries converts: comment and blank lines, then one statement
 /// `return {"<claim>": <value>, ...}` whose dictionary may span lines and hold comments and a
 /// trailing comma. Each value is `request.user.name`, `request.user.username`,
 /// `request.user.email`, `True`, `False` or `[group.name for group in
@@ -973,20 +973,20 @@ fn subject_safe_dictionary(expression: &str) -> bool {
     at == bytes.len()
 }
 
-/// Whether each exported value reads the same in riAuth for every converted account.
+/// Whether each exported value reads the same in Auth by Rhein Industries for every converted account.
 struct ClaimFacts {
-    /// Every account has a non-empty Authentik name, which riAuth keeps as its display name.
+    /// Every account has a non-empty Authentik name, which Auth by Rhein Industries keeps as its display name.
     names: bool,
-    /// Every account keeps its Authentik username in riAuth.
+    /// Every account keeps its Authentik username in Auth by Rhein Industries.
     usernames: bool,
     /// Every account has an email address.
     emails: bool,
-    /// Every account's riAuth groups are exactly its direct Authentik groups.
+    /// Every account's Auth by Rhein Industries groups are exactly its direct Authentik groups.
     groups: bool,
 }
 
 /// What one exported scope mapping becomes: the claim mappings that reproduce its claims, or the
-/// classification and reason it does not convert. riAuth returns `name` and `preferred_username`
+/// classification and reason it does not convert. Auth by Rhein Industries returns `name` and `preferred_username`
 /// for `profile`, `groups` for `groups` (also for `profile` when configured), and derives the
 /// `email` scope's claims itself; every other claim is a claim mapping on the mapping's scope,
 /// which the reviewed client must register.
@@ -1001,12 +1001,12 @@ fn scope_claims(
     let manual = |reason: String| Err((Classification::Manual, reason));
     if scope.starts_with("goauthentik.io/") {
         return manual(format!(
-            "Scope mapping {name} grants scope {scope}, access to Authentik's own API or client registration, which riAuth does not provide"
+            "Scope mapping {name} grants scope {scope}, access to Authentik's own API or client registration, which Auth by Rhein Industries does not provide"
         ));
     }
     let Some(claims) = claim_dictionary(expression) else {
         return manual(format!(
-            "Scope mapping {name} is not a dictionary of values riAuth reproduces exactly, and mappings are never executed or assumed equivalent"
+            "Scope mapping {name} is not a dictionary of values Auth by Rhein Industries reproduces exactly, and mappings are never executed or assumed equivalent"
         ));
     };
     if claims.iter().any(|(key, _)| *key == "sub") {
@@ -1019,7 +1019,7 @@ fn scope_claims(
     }
     if scope == "email" {
         return manual(format!(
-            "Scope mapping {name} sets the email scope, whose email and email_verified claims riAuth derives from its own verified addresses"
+            "Scope mapping {name} sets the email scope, whose email and email_verified claims Auth by Rhein Industries derives from its own verified addresses"
         ));
     }
     if !scopes.contains(scope) {
@@ -1043,7 +1043,7 @@ fn scope_claims(
         .find(|(key, _)| !claims.iter().any(|(k, _)| k == key))
     {
         return manual(format!(
-            "riAuth always returns {key} for scope {scope}, which scope mapping {name} omits"
+            "Auth by Rhein Industries always returns {key} for scope {scope}, which scope mapping {name} omits"
         ));
     }
     let mut mappings = Vec::new();
@@ -1051,25 +1051,25 @@ fn scope_claims(
         let (exact, why) = match value {
             ClaimValue::Name => (
                 facts.names,
-                "request.user.name is empty for some accounts, while riAuth's display name falls back to the username",
+                "request.user.name is empty for some accounts, while the Auth by Rhein Industries display name falls back to the username",
             ),
             ClaimValue::Username => (
                 facts.usernames,
-                "some accounts keep an earlier riAuth username after an Authentik rename",
+                "some accounts keep an earlier Auth by Rhein Industries username after an Authentik rename",
             ),
             ClaimValue::Email => (
                 facts.emails,
-                "some accounts have no email address, which Authentik returns as an empty string and riAuth as null",
+                "some accounts have no email address, which Authentik returns as an empty string and Auth by Rhein Industries as null",
             ),
             ClaimValue::DirectGroups => (
                 facts.groups,
-                "riAuth group claims list ancestor groups and converted groups only, while this list names each account's direct Authentik groups",
+                "Auth by Rhein Industries group claims list ancestor groups and converted groups only, while this list names each account's direct Authentik groups",
             ),
             ClaimValue::Bool(_) => (true, ""),
         };
         if !exact {
             return manual(format!(
-                "Scope mapping {name} returns {key} from a value riAuth does not reproduce: {why}"
+                "Scope mapping {name} returns {key} from a value Auth by Rhein Industries does not reproduce: {why}"
             ));
         }
         if builtin.contains(&(key, value)) {
@@ -1099,7 +1099,7 @@ fn scope_claims(
         .contains(&key)
         {
             return manual(format!(
-                "Scope mapping {name} returns {key}, which riAuth reserves"
+                "Scope mapping {name} returns {key}, which Auth by Rhein Industries reserves"
             ));
         }
         if claimed.contains(key) || mappings.iter().any(|m: &ClaimMapping| m.claim == key) {
@@ -1243,7 +1243,7 @@ impl<'a> Parser<'a> {
     }
 }
 
-/// The expressions riAuth converts: one statement `return <expression>`, where the expression
+/// The expressions Auth by Rhein Industries converts: one statement `return <expression>`, where the expression
 /// combines checks `ak_is_group_member(request.user, name="<group>")` with `not`, `and`, `or` and
 /// parentheses, and every name is a plain single- or double-quoted string. The result is the
 /// expression exactly as Python evaluates it: `not` binds tighter than `and`, and `and` tighter than
@@ -1299,16 +1299,16 @@ fn membership_expression(expression: &str) -> Option<Formula<'_>> {
     (parser.at == parser.tokens.len()).then_some(formula)
 }
 
-/// What a membership expression becomes in riAuth.
+/// What a membership expression becomes in Auth by Rhein Industries.
 enum Membership {
     Exact(Condition),
-    /// The formula does not factor into riAuth's shape; rewriting it in Authentik is a manual step.
+    /// The formula does not factor into the Auth by Rhein Industries shape; rewriting it in Authentik is a manual step.
     Nonfactorable(String),
     /// The formula never passes, so Authentik admits no one through it.
     Never(String),
 }
 
-/// Factor a membership expression, negated when its binding is, into the shape riAuth ANDs
+/// Factor a membership expression, negated when its binding is, into the shape Auth by Rhein Industries ANDs
 /// together: at most two any-of group lists, required groups and denied groups. Each checked group
 /// is an independent variable, and the factored shape must agree with the expression on every
 /// assignment, so a result is exact for any group hierarchy. At most 12 distinct groups are
@@ -1352,7 +1352,8 @@ fn membership_condition(formula: &Formula<'_>, negate: bool) -> Membership {
         .collect::<Vec<_>>();
     if maximal.len() > 2 {
         return Membership::Nonfactorable(
-            "needs more than two any-of group lists, which riAuth cannot combine".to_owned(),
+            "needs more than two any-of group lists, which Auth by Rhein Industries cannot combine"
+                .to_owned(),
         );
     }
     let lists = maximal.iter().map(|y| rest & !y).collect::<Vec<_>>();
@@ -1411,10 +1412,10 @@ enum Condition {
     ),
 }
 
-/// Access an application's enabled Authentik bindings impose, kept only where riAuth expresses it
+/// Access an application's enabled Authentik bindings impose, kept only where Auth by Rhein Industries expresses it
 /// exactly. Authentik admits a user when any (in `all` mode, every) enabled binding passes, and
 /// everyone when none is enabled; a group binding passes for members of the group and of every
-/// group below it, which flattened memberships give riAuth. riAuth ANDs any-of `allowed_groups`
+/// group below it, which flattened memberships give Auth by Rhein Industries. Auth by Rhein Industries ANDs any-of `allowed_groups`
 /// with the required and denied groups and users of `settings.policy.access`. So `all` mode, or a
 /// single binding, maps each static binding to one condition, while `any` mode keeps only its
 /// positive groups, or else its positive users, as one any-of list. Every other binding blocks
@@ -1463,7 +1464,7 @@ fn application_access(
             match directory.expressions.get(&policy) {
                 None => Err("The bound policy is not an exported expression policy, and policies are never executed or assumed equivalent".to_owned()),
                 Some((policy, expression)) => match membership_expression(expression) {
-                    None => Err(format!("Expression policy {policy} is not a chain of ak_is_group_member checks riAuth converts, and expressions are never executed or assumed equivalent")),
+                    None => Err(format!("Expression policy {policy} is not a chain of ak_is_group_member checks Auth by Rhein Industries converts, and expressions are never executed or assumed equivalent")),
                     Some(formula) => {
                         let mut checked = BTreeSet::new();
                         formula.groups(&mut checked);
@@ -1478,7 +1479,7 @@ fn application_access(
                             match named.as_slice() {
                                 [pk] if directory.converted_groups.contains(*pk) => None,
                                 [] => Some(format!("Expression policy {policy} checks group {group}, which is not in the export")),
-                                _ => Some(format!("Expression policy {policy} checks group {group}, which is not converted as exactly one riAuth group")),
+                                _ => Some(format!("Expression policy {policy} checks group {group}, which is not converted as exactly one Auth by Rhein Industries group")),
                             }
                         });
                         match unresolved {
@@ -1563,7 +1564,7 @@ fn application_access(
         .iter()
         .filter(|(_, c)| matches!(c, Ok(Condition::Group(_) | Condition::AnyGroups(_))))
         .count();
-    // riAuth ANDs allowed_groups with policy.access.any_groups: two any-of lists per client, or
+    // Auth by Rhein Industries ANDs allowed_groups with policy.access.any_groups: two any-of lists per client, or
     // one when the reviewed settings already use any_groups.
     let any_lists = conditions
         .iter()
@@ -1588,7 +1589,7 @@ fn application_access(
         .join(" and ")
     };
     // Only an `any`-mode alternative may be left out on acknowledgement, and only while a
-    // converted alternative still restricts access, so riAuth admits a subset of Authentik's
+    // converted alternative still restricts access, so Auth by Rhein Industries admits a subset of Authentik's
     // users. A required, impossible or unknown condition is never left out.
     enum Outcome {
         Converted(String, Condition, bool),
@@ -1657,12 +1658,12 @@ fn application_access(
                 Condition::Groups(required, refused),
                 true,
             ),
-            // riAuth ANDs one any-of list per client with its other conditions.
+            // Auth by Rhein Industries ANDs one any-of list per client with its other conditions.
             (Ok(Condition::AnyGroups(_) | Condition::Mixed(..) | Condition::Lists(..)), Ok(true))
                 if any_lists > capacity =>
             {
                 Outcome::Impossible(format!(
-                    "riAuth ANDs at most {capacity} any-of group list{} per client (allowed_groups{}), and this application needs {any_lists}",
+                    "Auth by Rhein Industries ANDs at most {capacity} any-of group list{} per client (allowed_groups{}), and this application needs {any_lists}",
                     if capacity == 1 { "" } else { "s" },
                     if capacity == 1 {
                         ", because the reviewed settings already use settings.policy.access.any_groups"
@@ -1716,7 +1717,7 @@ fn application_access(
                 false,
             ),
             (Ok(_), Ok(false)) => Outcome::Narrows(
-                "In any mode this binding is an alternative riAuth cannot combine with the converted ones"
+                "In any mode this binding is an alternative Auth by Rhein Industries cannot combine with the converted ones"
                     .to_owned(),
             ),
         };
@@ -1729,7 +1730,7 @@ fn application_access(
             _ => None,
         })
         .collect::<BTreeSet<_>>();
-    // riAuth keeps one users allow-list, so reviewed and converted lists must both hold.
+    // Auth by Rhein Industries keeps one users allow-list, so reviewed and converted lists must both hold.
     let admitted = if rule.users.is_empty() {
         converted_users.clone()
     } else if converted_users.is_empty() {
@@ -1760,7 +1761,7 @@ fn application_access(
             Outcome::Converted(_, Condition::User(name), _) if !admitted.contains(&name) => {
                 if alternative_kept {
                     Outcome::Narrows(format!(
-                        "The reviewed settings.policy.access.users does not admit {name}, and riAuth keeps only the users both lists admit"
+                        "The reviewed settings.policy.access.users does not admit {name}, and Auth by Rhein Industries keeps only the users both lists admit"
                     ))
                 } else {
                     Outcome::Impossible(format!(
@@ -1846,7 +1847,7 @@ fn application_access(
             }
             Outcome::Impossible(reason) => {
                 p.add(ItemKind::PolicyBinding, id, Classification::Unsupported, reason,
-                    "Replace it in Authentik with group or user bindings riAuth expresses exactly, or remove it, and export again; translated_binding_ids cannot clear it")
+                    "Replace it in Authentik with group or user bindings Auth by Rhein Industries expresses exactly, or remove it, and export again; translated_binding_ids cannot clear it")
                     .block(format!(
                         "{cid}: application binding {id} cannot be kept exactly and blocks until changed in Authentik"
                     ));
@@ -1952,12 +1953,12 @@ fn classify_issuer(
             .block(format!("{cid}: reviewed issuer does not match the exported {mode} issuer"));
     } else if issuer == target {
         p.add(ItemKind::Issuer, cid, Classification::Exact,
-            format!("Tokens keep the issuer Authentik published in {mode} mode, which is riAuth's own issuer"),
+            format!("Tokens keep the issuer Authentik published in {mode} mode, which is Auth by Rhein Industries' own issuer"),
             "Check discovery and token validation from every relying party before cutover");
     } else {
         p.add(ItemKind::Issuer, cid, Classification::Exact,
-            format!("Tokens keep the issuer Authentik published in {mode} mode as this client's own riAuth issuer"),
-            format!("Route the issuer's host to riAuth and check {}/.well-known/openid-configuration from every relying party before cutover", issuer.trim_end_matches('/')));
+            format!("Tokens keep the issuer Authentik published in {mode} mode as this client's own Auth by Rhein Industries issuer"),
+            format!("Route the issuer's host to Auth by Rhein Industries and check {}/.well-known/openid-configuration from every relying party before cutover", issuer.trim_end_matches('/')));
     }
 }
 
@@ -2018,9 +2019,9 @@ pub fn convert(input: Import) -> Result<Value> {
     }
     p.add(ItemKind::Issuer, "*", Classification::Manual,
         format!("The instance's issuer is not available offline, so the manifest is bound to the target issuer {}: planning and applying fail unless the instance's issuer is exactly this value, including any trailing slash", input.issuer),
-        "Plan only on the riAuth instance initialized with exactly this issuer");
+        "Plan only on the Auth by Rhein Industries instance initialized with exactly this issuer");
     let mut exported_sources = BTreeSet::new();
-    // Exported source ID -> the reviewed riAuth source that replaces it.
+    // Exported source ID -> the reviewed Auth by Rhein Industries source that replaces it.
     let mut applied = BTreeMap::new();
     for source in rows(&input.sources)? {
         let id = identifier(&source["pk"])?;
@@ -2030,7 +2031,7 @@ pub fn convert(input: Import) -> Result<Value> {
         match family {
             "inbuilt" => {
                 p.add(ItemKind::Source, &id, Classification::Convertible,
-                    "The built-in source is Authentik's local login; exported local users become riAuth local users",
+                    "The built-in source is Authentik's local login; exported local users become Auth by Rhein Industries local users",
                     "Review each user's password entry; the built-in source itself needs no resolution");
                 if resolution.is_some() {
                     p.add(ItemKind::Source, &id, Classification::Manual,
@@ -2088,25 +2089,27 @@ pub fn convert(input: Import) -> Result<Value> {
                     .as_str()
                     .unwrap_or("unspecified");
                 p.add(ItemKind::Source, &id, Classification::Manual,
-                    format!("Exported {family} source is replaced by reviewed riAuth {supplied} source {}; its Authentik flows, policies and user matching mode ({matching}) are not translated", spec.source.id),
-                    "Carry over its exported connections explicitly in source_links, make sure the reviewed source reads the identifier Authentik stored for them, and rehearse sign-in; riAuth never links accounts by email or username");
+                    format!("Exported {family} source is replaced by reviewed Auth by Rhein Industries {supplied} source {}; its Authentik flows, policies and user matching mode ({matching}) are not translated", spec.source.id),
+                    "Carry over its exported connections explicitly in source_links, make sure the reviewed source reads the identifier Authentik stored for them, and rehearse sign-in; Auth by Rhein Industries never links accounts by email or username");
             }
             _ => {
                 if family == "ldap" {
                     p.add(ItemKind::Source, &id, Classification::Unsupported,
-                        "Authentik LDAP sources are not accepted by this importer; riAuth reads LDAP through its own directory configuration",
-                        "Configure a riAuth LDAP directory (docs/ldap.md) and retire this source before the final export")
-                        .block(format!("Source {id}: LDAP sources are not imported; configure a riAuth LDAP directory instead"));
+                        "Authentik LDAP sources are not accepted by this importer; Auth by Rhein Industries reads LDAP through its own directory configuration",
+                        "Configure an Auth by Rhein Industries LDAP directory (docs/ldap.md) and retire this source before the final export")
+                        .block(format!("Source {id}: LDAP sources are not imported; configure an Auth by Rhein Industries LDAP directory instead"));
                 } else {
                     p.add(
                         ItemKind::Source,
                         &id,
                         Classification::Unsupported,
-                        format!("riAuth has no adapter for Authentik {family} sources"),
+                        format!(
+                            "Auth by Rhein Industries has no adapter for Authentik {family} sources"
+                        ),
                         "Replace this sign-in method or retire the source before the final export",
                     )
                     .block(format!(
-                        "Source {id}: {family} sources have no riAuth adapter"
+                        "Source {id}: {family} sources have no Auth by Rhein Industries adapter"
                     ));
                 }
                 if resolution.is_some() {
@@ -2168,14 +2171,14 @@ pub fn convert(input: Import) -> Result<Value> {
         }
         if let Err(error) = validate_name(&name) {
             p.add(ItemKind::Group, &name, Classification::Unsupported,
-                format!("riAuth cannot keep this group name unchanged ({}); group names are never rewritten", error.message),
+                format!("Auth by Rhein Industries cannot keep this group name unchanged ({}); group names are never rewritten", error.message),
                 "Rename it in Authentik and in every relying party that reads it before the final export, or list it in excluded_groups")
                 .block(format!("Group {name}: name cannot be represented unchanged"));
             continue;
         }
         if name_uses[name.as_str()] > 1 {
             p.add(ItemKind::Group, &name, Classification::Unsupported,
-                "Several exported groups share this name; riAuth never merges groups",
+                "Several exported groups share this name; Auth by Rhein Industries never merges groups",
                 "Rename all but one of them in Authentik before the final export, or list the others in excluded_groups")
                 .block(format!("Group {name}: several exported groups share this name"));
             continue;
@@ -2201,7 +2204,7 @@ pub fn convert(input: Import) -> Result<Value> {
                 ItemKind::Group,
                 &name,
                 Classification::Manual,
-                "riAuth groups have no attributes; exported group attributes are not copied",
+                "Auth by Rhein Industries groups have no attributes; exported group attributes are not copied",
                 "Move required values into user attributes or reviewed claim settings",
             );
         }
@@ -2209,7 +2212,7 @@ pub fn convert(input: Import) -> Result<Value> {
         {
             p.add(ItemKind::Group, &name, Classification::Manual,
                 "Authentik superuser status and roles granted through this group are not promoted",
-                "Grant riAuth administration or agent permissions explicitly if members still need them");
+                "Grant Auth by Rhein Industries administration or agent permissions explicitly if members still need them");
         }
         converted_groups.insert(id);
         manifest.groups.push(GroupSpec {
@@ -2362,7 +2365,7 @@ pub fn convert(input: Import) -> Result<Value> {
         let mapping_blocker = format!(
             "{cid}: every exported property mapping must have a reviewed declarative translation"
         );
-        // Authentik merges several mappings of one scope, which riAuth does not reproduce.
+        // Authentik merges several mappings of one scope, which Auth by Rhein Industries does not reproduce.
         let mut per_scope = BTreeMap::<&str, usize>::new();
         for mapping in &exported_mappings {
             if let Some((_, scope, _)) = scope_mappings.get(mapping) {
@@ -2385,7 +2388,7 @@ pub fn convert(input: Import) -> Result<Value> {
                     format!("{cid}/scope/{scope}"),
                     Classification::Manual,
                     format!(
-                        "The reviewed {scope} scope has no exported mapping for this provider, but riAuth emits {claims} when the scope is requested"
+                        "The reviewed {scope} scope has no exported mapping for this provider, but Auth by Rhein Industries emits {claims} when the scope is requested"
                     ),
                     "Review this claim expansion with the relying party, remove the reviewed scope, or export and translate its Authentik mapping",
                 );
@@ -2421,7 +2424,7 @@ pub fn convert(input: Import) -> Result<Value> {
                 Some((name, scope, _)) if per_scope[scope] > 1 => Err((
                     Classification::Manual,
                     format!(
-                        "Authentik merges the {} mappings of scope {scope}, including {name}, which riAuth does not reproduce",
+                        "Authentik merges the {} mappings of scope {scope}, including {name}, which Auth by Rhein Industries does not reproduce",
                         per_scope[scope]
                     ),
                 )),
@@ -2449,14 +2452,14 @@ pub fn convert(input: Import) -> Result<Value> {
                         (
                             Classification::Exact,
                             format!(
-                                "Scope mapping {name} returns exactly the claims riAuth returns for scope {scope}"
+                                "Scope mapping {name} returns exactly the claims Auth by Rhein Industries returns for scope {scope}"
                             ),
                         )
                     } else {
                         (
                             Classification::Convertible,
                             format!(
-                                "Scope mapping {name} becomes riAuth claim mappings for {} on scope {scope}, with the same values for every converted account",
+                                "Scope mapping {name} becomes Auth by Rhein Industries claim mappings for {} on scope {scope}, with the same values for every converted account",
                                 mappings
                                     .iter()
                                     .map(|m| m.claim.as_str())
@@ -2526,16 +2529,16 @@ pub fn convert(input: Import) -> Result<Value> {
         }
         p.add(ItemKind::SigningKey, &cid, Classification::Manual,
             if provider["signing_key"].is_null() {
-                "Authentik signs this provider's tokens with the client secret when no signing key is set; riAuth signs with asymmetric keys"
+                "Authentik signs this provider's tokens with the client secret when no signing key is set; Auth by Rhein Industries signs with asymmetric keys"
             } else {
                 "Authentik private signing keys are not part of the API export"
             },
             if provider["signing_key"].is_null() {
-                "Confirm the relying party validates asymmetric ID tokens through riAuth's JWKS instead of the client secret"
+                "Confirm the relying party validates asymmetric ID tokens through the Auth by Rhein Industries JWKS instead of the client secret"
             } else if resolution.settings.signing_key.is_some() {
                 "Confirm the configured signing domain was imported with riauth keys import and keeps the expected kid"
             } else {
-                "Import the key with riauth keys import and set settings.signing_key to keep its kid, or have the relying party accept riAuth's JWKS"
+                "Import the key with riauth keys import and set settings.signing_key to keep its kid, or have the relying party accept the Auth by Rhein Industries JWKS"
             });
         let mut settings = resolution.settings.clone();
         settings.claim_mappings.extend(claim_mappings);
@@ -2672,7 +2675,7 @@ pub fn convert(input: Import) -> Result<Value> {
         settings.refresh_token_ttl = duration(&provider["refresh_token_validity"])?;
         settings.userinfo_only = provider["include_claims_in_id_token"] == false;
         p.add(ItemKind::TokenLifetime, &cid, Classification::Convertible,
-            "Code, access and refresh token lifetimes are converted to seconds; absent values use riAuth defaults, and ID-token claim placement is copied",
+            "Code, access and refresh token lifetimes are converted to seconds; absent values use Auth by Rhein Industries defaults, and ID-token claim placement is copied",
             "None");
         let mut redirects = Vec::new();
         for redirect in provider["redirect_uris"]
@@ -2793,7 +2796,7 @@ pub fn convert(input: Import) -> Result<Value> {
                 ItemKind::Provider,
                 &cid,
                 Classification::Manual,
-                "The reviewed client settings fail riAuth validation",
+                "The reviewed client settings fail Auth by Rhein Industries validation",
                 "Correct the settings in this clients entry",
             )
             .block(format!("{cid}: {}", error.message));
@@ -2802,8 +2805,8 @@ pub fn convert(input: Import) -> Result<Value> {
         let representable = validate_name(&cid).and_then(|_| validate_display(&client.name));
         if let Err(error) = &representable {
             p.add(ItemKind::Provider, &cid, Classification::Unsupported,
-                format!("riAuth cannot keep this client ID or name unchanged ({}); the relying party would need a new registration", error.message),
-                "Change it in Authentik and in the relying party before the final export, or register the relying party again in riAuth")
+                format!("Auth by Rhein Industries cannot keep this client ID or name unchanged ({}); the relying party would need a new registration", error.message),
+                "Change it in Authentik and in the relying party before the final export, or register the relying party again in Auth by Rhein Industries")
                 .block(format!("{cid}: client cannot be represented unchanged"));
         }
         let converted = reviewed.is_some() && representable.is_ok();
@@ -2866,7 +2869,7 @@ pub fn convert(input: Import) -> Result<Value> {
             secret_version: resolution.secret_version.clone(),
         });
     }
-    // riAuth publishes an issuer other than its own for one client only, at that issuer's own
+    // Auth by Rhein Industries publishes an issuer other than its own for one client only, at that issuer's own
     // discovery URL, so a shared or colliding issuer would change for some relying party.
     let mut issuer_uses = BTreeMap::<&str, usize>::new();
     for (_, issuer) in &client_issuers {
@@ -2878,14 +2881,14 @@ pub fn convert(input: Import) -> Result<Value> {
         }
         if issuer.trim_end_matches('/') == input.issuer.trim_end_matches('/') {
             p.add(ItemKind::Issuer, cid, Classification::Unsupported,
-                format!("The issuer differs from riAuth's issuer {} only by a trailing slash, and both cannot be published at one discovery URL", input.issuer),
-                format!("Initialize riAuth with the issuer {issuer} exactly, or migrate the relying parties explicitly"))
-                .block(format!("{cid}: issuer collides with riAuth's own issuer"));
+                format!("The issuer differs from the Auth by Rhein Industries issuer {} only by a trailing slash, and both cannot be published at one discovery URL", input.issuer),
+                format!("Initialize Auth by Rhein Industries with the issuer {issuer} exactly, or migrate the relying parties explicitly"))
+                .block(format!("{cid}: issuer collides with Auth by Rhein Industries' own issuer"));
         } else if issuer_uses[issuer.as_str()] > 1 {
             p.add(ItemKind::Issuer, cid, Classification::Unsupported,
-                format!("{} providers keep the issuer {issuer}, but riAuth publishes an issuer other than its own for one client only", issuer_uses[issuer.as_str()]),
-                format!("Initialize riAuth with the issuer {issuer} so these providers keep it as riAuth's own issuer, or migrate their relying parties explicitly"))
-                .block(format!("Issuer {issuer}: several providers share it, but it is not riAuth's issuer"));
+                format!("{} providers keep the issuer {issuer}, but Auth by Rhein Industries publishes an issuer other than its own for one client only", issuer_uses[issuer.as_str()]),
+                format!("Initialize Auth by Rhein Industries with the issuer {issuer} so these providers keep it as Auth by Rhein Industries' own issuer, or migrate their relying parties explicitly"))
+                .block(format!("Issuer {issuer}: several providers share it, but it is not the Auth by Rhein Industries issuer"));
         }
     }
     for cid in input.clients.keys() {
@@ -2947,7 +2950,7 @@ pub fn convert(input: Import) -> Result<Value> {
             let slug = field(application, "slug")?;
             p.add(ItemKind::Application, slug, Classification::Unsupported,
                 "The application's provider is not an exported OAuth2/OIDC provider, so it cannot be converted",
-                "Recreate it with the matching riAuth integration, such as a proxy client (docs/proxy.md), and rehearse it separately")
+                "Recreate it with the matching Auth by Rhein Industries integration, such as a proxy client (docs/proxy.md), and rehearse it separately")
                 .block(format!("Application {slug} uses an unexported or unsupported provider"));
         }
         if application["backchannel_providers"]
@@ -2957,7 +2960,7 @@ pub fn convert(input: Import) -> Result<Value> {
             let slug = field(application, "slug")?;
             p.add(ItemKind::Application, slug, Classification::Unsupported,
                 "Backchannel provisioning providers are not converted",
-                "Configure riAuth provisioning (for example outbound SCIM) separately and rehearse it")
+                "Configure Auth by Rhein Industries provisioning (for example outbound SCIM) separately and rehearse it")
                 .block(format!("Application {slug} has provisioning providers requiring separate migration"));
         }
     }
@@ -2969,7 +2972,7 @@ pub fn convert(input: Import) -> Result<Value> {
         &applied,
         &exported_sources,
     )?;
-    // Links name accounts by their riAuth username. An upstream identity the proven target
+    // Links name accounts by their Auth by Rhein Industries username. An upstream identity the proven target
     // already links never moves, and a carried link keeps the issuer recorded on that link.
     links.retain_mut(|link| {
         let exported = std::mem::take(&mut link.username);
@@ -2985,9 +2988,9 @@ pub fn convert(input: Import) -> Result<Value> {
         };
         if proven.username != link.username {
             p.add(ItemKind::SourceLink, format!("{exported}/{}", link.source), Classification::Unsupported,
-                format!("The upstream identity is already linked to riAuth account {}; riAuth never moves a source link to another account", proven.username),
+                format!("The upstream identity is already linked to Auth by Rhein Industries account {}; Auth by Rhein Industries never moves a source link to another account", proven.username),
                 "Resolve which account owns this upstream identity in Authentik before the final export")
-                .block(format!("{exported}/{}: source link belongs to another riAuth account", link.source));
+                .block(format!("{exported}/{}: source link belongs to another Auth by Rhein Industries account", link.source));
             return false;
         }
         if let Some(issuer) = &proven.issuer {
@@ -3078,19 +3081,19 @@ pub fn convert(input: Import) -> Result<Value> {
         {
             p.add(ItemKind::User, &username, Classification::Manual,
                 format!("Authentik {kind} accounts are not converted as ordinary local users"),
-                "Carry the account's exported source connection over in source_links, or recreate it as a riAuth service client or agent")
+                "Carry the account's exported source connection over in source_links, or recreate it as an Auth by Rhein Industries service client or agent")
                 .block(format!("{username}: external/service identity requires explicit source or service-account migration"));
         }
         if user["roles"].as_array().is_some_and(|v| !v.is_empty()) {
             p.add(ItemKind::User, &username, Classification::Manual,
-                "Authentik roles are not converted into riAuth permissions",
-                "Grant equivalent riAuth administration or agent permissions explicitly, then remove the roles from the export")
+                "Authentik roles are not converted into Auth by Rhein Industries permissions",
+                "Grant equivalent Auth by Rhein Industries administration or agent permissions explicitly, then remove the roles from the export")
                 .block(format!("{username}: Authentik administrative roles require explicit agent permission migration"));
         }
         if user["is_superuser"] == true {
             p.add(ItemKind::User, &username, Classification::Manual,
-                "Authentik superuser status is not promoted; the riAuth bootstrap administrator remains",
-                "Grant riAuth administration explicitly if this user still needs it");
+                "Authentik superuser status is not promoted; the Auth by Rhein Industries bootstrap administrator remains",
+                "Grant Auth by Rhein Industries administration explicitly if this user still needs it");
         }
         if input.totp.contains_key(&username) {
             p.add(ItemKind::Totp, &username, Classification::Convertible,
@@ -3160,9 +3163,9 @@ pub fn convert(input: Import) -> Result<Value> {
                     match subjects.get(cid).cloned() {
                         Some(converted) if &converted != previous => {
                             p.add(ItemKind::Subject, format!("{username}/{cid}"), Classification::Unsupported,
-                                format!("The subject would change from {previous} to {converted} on riAuth account {id}; riAuth never moves an account to another subject"),
+                                format!("The subject would change from {previous} to {converted} on Auth by Rhein Industries account {id}; Auth by Rhein Industries never moves an account to another subject"),
                                 "Keep the subject's source value in Authentik, or plan an explicit relying-party account migration")
-                                .block(format!("{username}/{cid}: subject of an existing riAuth account would change"));
+                                .block(format!("{username}/{cid}: subject of an existing Auth by Rhein Industries account would change"));
                         }
                         None if identity.clients.contains_key(cid) => {
                             subjects.insert(cid.clone(), previous.clone());
@@ -3176,9 +3179,9 @@ pub fn convert(input: Import) -> Result<Value> {
                     && owner != &id
                 {
                     p.add(ItemKind::Subject, format!("{username}/{cid}"), Classification::Unsupported,
-                        format!("Subject {subject} for client {cid} belongs to riAuth account {owner}; riAuth never gives a subject to another account"),
+                        format!("Subject {subject} for client {cid} belongs to Auth by Rhein Industries account {owner}; Auth by Rhein Industries never gives a subject to another account"),
                         "Resolve which account owns this subject in Authentik before the final export")
-                        .block(format!("{username}/{cid}: subject belongs to another riAuth account"));
+                        .block(format!("{username}/{cid}: subject belongs to another Auth by Rhein Industries account"));
                 }
             }
         }
@@ -3220,14 +3223,14 @@ pub fn convert(input: Import) -> Result<Value> {
                 cid,
                 Classification::Unsupported,
                 "Two exported users would receive the same subject",
-                "Resolve the duplicate in Authentik; riAuth never merges identities",
+                "Resolve the duplicate in Authentik; Auth by Rhein Industries never merges identities",
             )
             .block(format!("{cid}: duplicate subjects would merge identities"));
         }
     }
     p.add(ItemKind::Passkey, "*", Classification::Unsupported,
         "WebAuthn credentials are bound to Authentik's hostname and are not exported",
-        "Users add passkeys in the riAuth portal after sign-in; plan this before moving require_mfa applications");
+        "Users add passkeys in the Auth by Rhein Industries portal after sign-in; plan this before moving require_mfa applications");
     p.add(
         ItemKind::Session,
         "*",
@@ -3247,21 +3250,21 @@ pub fn convert(input: Import) -> Result<Value> {
         ItemKind::Credential,
         "static_tokens",
         Classification::Unsupported,
-        "Authentik static recovery tokens are not in the API export, and riAuth accepts only recovery codes it issued",
-        "Users generate new recovery codes in riAuth after signing in",
+        "Authentik static recovery tokens are not in the API export, and Auth by Rhein Industries accepts only recovery codes it issued",
+        "Users generate new recovery codes in Auth by Rhein Industries after signing in",
     );
     p.add(ItemKind::Credential, "authenticators", Classification::Unsupported,
-        "Duo, SMS, email and other Authentik authenticator devices are not exported and have no riAuth equivalent",
-        "Users enroll a passkey or TOTP factor in riAuth; plan this before moving require_mfa applications");
+        "Duo, SMS, email and other Authentik authenticator devices are not exported and have no Auth by Rhein Industries equivalent",
+        "Users enroll a passkey or TOTP factor in Auth by Rhein Industries; plan this before moving require_mfa applications");
     p.add(ItemKind::Credential, "tokens", Classification::Unsupported,
-        "Authentik app passwords, API tokens and upstream tokens stored with source connections are not imported, and riAuth accepts only credentials it issued",
-        "Issue riAuth agent credentials for automation and replace app-password sign-ins before cutover");
+        "Authentik app passwords, API tokens and upstream tokens stored with source connections are not imported, and Auth by Rhein Industries accepts only credentials it issued",
+        "Issue Auth by Rhein Industries agent credentials for automation and replace app-password sign-ins before cutover");
     if let Err(error) = manifest.validate() {
         p.add(
             ItemKind::Manifest,
             "manifest",
             Classification::Manual,
-            "The converted manifest fails riAuth validation",
+            "The converted manifest fails Auth by Rhein Industries validation",
             "Correct the input that produced this error",
         )
         .block(error.message);
@@ -3294,22 +3297,22 @@ pub struct Inventory {
 #[derive(schemars::JsonSchema, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct InventoryElement {
-    /// riAuth finding kind. Set exactly one of `kind` and `source_kind`.
+    /// Auth by Rhein Industries finding kind. Set exactly one of `kind` and `source_kind`.
     #[serde(default)]
     pub kind: Option<ItemKind>,
-    /// The source system's own element type when no riAuth kind fits, such as a Keycloak `realm`
+    /// The source system's own element type when no Auth by Rhein Industries kind fits, such as a Keycloak `realm`
     /// or `role`: 1-64 lowercase letters, digits, hyphens or underscores, starting with a letter.
     #[serde(default)]
     pub source_kind: Option<String>,
     pub id: String,
 }
 
-/// riAuth adapter that can take over part of a declared source system.
+/// Auth by Rhein Industries adapter that can take over part of a declared source system.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Route {
     /// Authentik has an export converter; an inventory is the wrong input.
     Authentik,
-    /// A configured riAuth LDAP directory (docs/ldap.md).
+    /// A configured Auth by Rhein Industries LDAP directory (docs/ldap.md).
     Ldap,
     /// `riauth directory workspace` or `riauth directory entra`, with its guide.
     Cloud(&'static str, &'static str),
@@ -3330,55 +3333,57 @@ fn kind_name(kind: ItemKind) -> String {
         .and_then(|v| v.as_str().map(String::from))
         .unwrap_or_default()
 }
-/// Remediation for an element that no riAuth adapter takes over.
+/// Remediation for an element that no Auth by Rhein Industries adapter takes over.
 fn rebuild_action(kind: ItemKind) -> &'static str {
     match kind {
         ItemKind::User => {
-            "Recreate the account through a reviewed riauth/v1 manifest or a riAuth directory; no local ID, subject or credential carries over"
+            "Recreate the account through a reviewed riauth/v1 manifest or an Auth by Rhein Industries directory; no local ID, subject or credential carries over"
         }
         ItemKind::Password => {
             "Have the user set a new password through a managed reset; this system's hashes are not converted"
         }
-        ItemKind::Totp => "Have the user enroll a new TOTP factor in riAuth",
-        ItemKind::Passkey => "Have the user add a passkey in the riAuth portal after signing in",
+        ItemKind::Totp => "Have the user enroll a new TOTP factor in Auth by Rhein Industries",
+        ItemKind::Passkey => {
+            "Have the user add a passkey in the Auth by Rhein Industries portal after signing in"
+        }
         ItemKind::Session => {
             "Users sign in again; plan relying-party sessions and offline token validators"
         }
         ItemKind::Credential => {
-            "Have users enroll riAuth factors and replace automation credentials with riAuth agents; this system's credentials are not converted"
+            "Have users enroll Auth by Rhein Industries factors and replace automation credentials with Auth by Rhein Industries agents; this system's credentials are not converted"
         }
         ItemKind::Subject => {
-            "Record each relying party's subject contract; riAuth never derives another issuer's subjects, and a changed subject needs an explicit relying-party account migration"
+            "Record each relying party's subject contract; Auth by Rhein Industries never derives another issuer's subjects, and a changed subject needs an explicit relying-party account migration"
         }
         ItemKind::Issuer => {
-            "Record each relying party's issuer; it is kept only by serving that exact issuer from riAuth, and a changed issuer needs an explicit relying-party account migration"
+            "Record each relying party's issuer; it is kept only by serving that exact issuer from Auth by Rhein Industries, and a changed issuer needs an explicit relying-party account migration"
         }
         ItemKind::SourceLink => {
             "Link each upstream identity through reviewed source_links with its exact subject, or have the user link it after signing in; accounts are never linked by email, username or DN"
         }
         ItemKind::Group => {
-            "Recreate the group and its memberships in a reviewed manifest or through a riAuth directory"
+            "Recreate the group and its memberships in a reviewed manifest or through an Auth by Rhein Industries directory"
         }
         ItemKind::Source => {
-            "Configure a reviewed riAuth source (riauth --json schema source) and explicit source links, or retire the sign-in method"
+            "Configure a reviewed Auth by Rhein Industries source (riauth --json schema source) and explicit source links, or retire the sign-in method"
         }
         ItemKind::AuthenticationFlow | ItemKind::PropertyMapping | ItemKind::PolicyBinding => {
-            "Translate it by hand into reviewed declarative riAuth settings; scripts and expressions are never executed"
+            "Translate it by hand into reviewed declarative Auth by Rhein Industries settings; scripts and expressions are never executed"
         }
         ItemKind::Federation => {
             "Translate the trust into pinned machine_trust, exchange and token_managers settings"
         }
         ItemKind::SigningKey => {
-            "Import a reviewed key with riauth keys import, or have relying parties accept riAuth's JWKS"
+            "Import a reviewed key with riauth keys import, or have relying parties accept the Auth by Rhein Industries JWKS"
         }
         ItemKind::EncryptionKey => {
-            "Configure the relying party's reviewed public encryption key in riAuth"
+            "Configure the relying party's reviewed public encryption key in Auth by Rhein Industries"
         }
         ItemKind::ClientSecret => {
             "Reference the existing secret privately in a reviewed client, or coordinate a new secret with the relying party"
         }
         _ => {
-            "Recreate it as a reviewed riAuth client in a riauth/v1 manifest and rehearse it with its relying party"
+            "Recreate it as a reviewed Auth by Rhein Industries client in a riauth/v1 manifest and rehearse it with its relying party"
         }
     }
 }
@@ -3405,10 +3410,10 @@ fn element_kind(element: &InventoryElement) -> Result<(ItemKind, Option<&str>)> 
                     "source_kind must be 1-64 lowercase letters, digits, hyphens or underscores, starting with a letter",
                 ));
             }
-            // A type riAuth already names must use `kind`, so directory routes are never bypassed.
+            // A type Auth by Rhein Industries already names must use `kind`, so directory routes are never bypassed.
             if serde_json::from_value::<ItemKind>(json!(native.replace('-', "_"))).is_ok() {
                 return Err(Error::bad(
-                    "A source_kind that matches a riAuth finding kind must be declared with kind",
+                    "A source_kind that matches an Auth by Rhein Industries finding kind must be declared with kind",
                 ));
             }
             Ok((ItemKind::SourceNative, Some(native)))
@@ -3432,24 +3437,24 @@ fn classify_element(
     );
     if let (Some(native), false) = (source_kind, route == Route::Authentik) {
         let finding = p.add(kind, id, Classification::Unsupported,
-            format!("{system} {native} elements have no riAuth equivalent kind and no converter"),
-            "Rebuild what it provides as reviewed riAuth configuration and rehearse it, or retire it before cutover");
+            format!("{system} {native} elements have no Auth by Rhein Industries equivalent kind and no converter"),
+            "Rebuild what it provides as reviewed Auth by Rhein Industries configuration and rehearse it, or retire it before cutover");
         finding.source_kind = Some(native.to_owned());
         finding.block(format!(
-            "{system} {label}: no riAuth converter; rebuild or retire it"
+            "{system} {label}: no Auth by Rhein Industries converter; rebuild or retire it"
         ));
         return;
     }
     let unsupported = |p: &mut Preflight| {
         let reason = match route {
             Route::Ldap => format!(
-                "riAuth's LDAP directory imports only users, group memberships and password checks, and no converter reads {system} exports for anything else"
+                "the Auth by Rhein Industries LDAP directory imports only users, group memberships and password checks, and no converter reads {system} exports for anything else"
             ),
             Route::Cloud(command, _) => format!(
                 "riauth directory {command} imports only users and mapped group memberships, and no converter reads {system} exports for anything else"
             ),
             _ => format!(
-                "No riAuth converter reads {system} exports, so this element is not carried over"
+                "No Auth by Rhein Industries converter reads {system} exports, so this element is not carried over"
             ),
         };
         p.add(
@@ -3460,7 +3465,7 @@ fn classify_element(
             rebuild_action(kind),
         )
         .block(format!(
-            "{system} {label}: no riAuth converter; rebuild or retire it"
+            "{system} {label}: no Auth by Rhein Industries converter; rebuild or retire it"
         ));
     };
     match (route, kind) {
@@ -3473,21 +3478,21 @@ fn classify_element(
         }
         (Route::Ldap, ItemKind::User) => {
             p.add(kind, id, Classification::Manual,
-                "Directory entries are imported by a configured riAuth LDAP directory, not by this file; its id_attribute becomes the stable identity",
+                "Directory entries are imported by a configured Auth by Rhein Industries LDAP directory, not by this file; its id_attribute becomes the stable identity",
                 "Configure [directories.<name>] in riauth.toml (docs/ldap.md, including its size limits) and review riauth directory plan; accounts are never adopted by DN or email")
-                .block(format!("{system} {label}: import through a riAuth LDAP directory and review its plan"));
+                .block(format!("{system} {label}: import through an Auth by Rhein Industries LDAP directory and review its plan"));
         }
         (Route::Ldap, ItemKind::Group) => {
             p.add(kind, id, Classification::Manual,
-                "Memberships are imported into existing riAuth groups through per-group user filters; nested groups need explicit filters",
-                "Create the riAuth group, set its group_user_filters entry and review the directory plan")
-                .block(format!("{system} {label}: map the group through a riAuth LDAP directory and review its plan"));
+                "Memberships are imported into existing Auth by Rhein Industries groups through per-group user filters; nested groups need explicit filters",
+                "Create the Auth by Rhein Industries group, set its group_user_filters entry and review the directory plan")
+                .block(format!("{system} {label}: map the group through an Auth by Rhein Industries LDAP directory and review its plan"));
         }
         (Route::Ldap, ItemKind::Password) => {
             p.add(kind, id, Classification::Manual,
-                "Directory passwords are not copied; riAuth checks them with an LDAP bind at each login",
-                "Keep the directory reachable from every riAuth node; an outage never falls back to a local password")
-                .block(format!("{system} {label}: keep password checks on the directory through a riAuth LDAP directory"));
+                "Directory passwords are not copied; Auth by Rhein Industries checks them with an LDAP bind at each login",
+                "Keep the directory reachable from every Auth by Rhein Industries node; an outage never falls back to a local password")
+                .block(format!("{system} {label}: keep password checks on the directory through an Auth by Rhein Industries LDAP directory"));
         }
         (Route::Cloud(command, guide), ItemKind::User | ItemKind::Group) => {
             p.add(kind, id, Classification::Manual,
@@ -3497,9 +3502,9 @@ fn classify_element(
         }
         (Route::Cloud(..), ItemKind::Password) => {
             p.add(kind, id, Classification::Unsupported,
-                format!("{system} passwords are neither exported nor checked by riAuth; its directory import does not enable password sign-in"),
-                "Configure explicit source links to a reviewed upstream source, or have users set a riAuth password")
-                .block(format!("{system} {label}: choose a riAuth sign-in method for imported accounts"));
+                format!("{system} passwords are neither exported nor checked by Auth by Rhein Industries; its directory import does not enable password sign-in"),
+                "Configure explicit source links to a reviewed upstream source, or have users set an Auth by Rhein Industries password")
+                .block(format!("{system} {label}: choose an Auth by Rhein Industries sign-in method for imported accounts"));
         }
         _ => unsupported(p),
     }
@@ -3543,9 +3548,9 @@ pub fn inventory(input: Inventory) -> Result<Value> {
     }
     let action = match route {
         Route::Authentik => format!("Preflight a {AUTHENTIK_FORMAT} bundle instead"),
-        Route::Ldap => "Configure a riAuth LDAP directory for the listed users, groups and password checks; its reviewed plan replaces a manifest".into(),
+        Route::Ldap => "Configure an Auth by Rhein Industries LDAP directory for the listed users, groups and password checks; its reviewed plan replaces a manifest".into(),
         Route::Cloud(command, _) => format!("Configure riauth directory {command} for the listed users and groups; its reviewed plan replaces a manifest"),
-        Route::None => "Rebuild the listed configuration as reviewed riAuth configuration and rehearse every application; retire what is not rebuilt".into(),
+        Route::None => "Rebuild the listed configuration as reviewed Auth by Rhein Industries configuration and rehearse every application; retire what is not rebuilt".into(),
     };
     p.add(
         ItemKind::Manifest,

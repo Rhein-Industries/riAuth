@@ -140,7 +140,7 @@ This first-install path uses a new store and matching current binaries.
 Existing stores from older binaries need the separate [offline upgrade
 procedure](operations.md#rate-limits-and-admission). Startup refuses old or
 missing security agreements and never adopts them automatically. Stop every
-riAuth process and verify a pre-upgrade backup before running
+Auth by Rhein Industries process and verify a pre-upgrade backup before running
 `security-agreement-record --confirm-authentication-policy --confirm-rate-limits`
 with the matching-edition maintenance binary. Add `--adopt-missing-agreement`
 only for a deliberately reviewed missing-row adoption; it cannot bypass a
@@ -472,7 +472,7 @@ riauthctl --server http://localhost:9000 whoami
 ```
 
 Start the application that serves `http://localhost:3000/callback` and use
-its sign-in action. riAuth shows the browser sign-in and consent pages, then
+its sign-in action. Auth by Rhein Industries shows the browser sign-in and consent pages, then
 redirects to that callback. Creating the client does not start an application.
 Without a launch URL, the portal can show the client as **Setup pending**.
 Adding a launcher is [Configure an application](PORTAL.md#configure-an-application).
@@ -653,7 +653,7 @@ riauth --config deployment-private/platform-lab/restored/riauth.toml recovery co
 ```
 
 Run `complete` only after the operator has reviewed the listed credentials.
-The flag is the operator's statement. riAuth does not check it. This slice
+The flag is the operator's statement. Auth by Rhein Industries does not check it. This slice
 stops at the entry points. It does not attest a restore, start a second
 server under `http://localhost:9000`, or call this a recovery drill. The
 order, the external files a backup omits, and the unrecoverable cases are in
@@ -1162,7 +1162,7 @@ user id and is not copied. No directory password login was attempted.
 An OpenSSL STARTTLS probe of the same listener reported verification OK and
 TLS 1.3. Apple `ldapsearch` 2.4.28 with `-ZZ` exited 1 and printed
 `ldap_start_tls: Connect error (-11)`. That probe is not a printed command.
-The plan and apply above are the riAuth client result for `transport`
+The plan and apply above are the Auth by Rhein Industries client result for `transport`
 `starttls`. A failed upgrade fails the plan before accounts change. The
 commands came from the immutable snapshot. The walkthrough limits the source
 comparison to the files it names.
@@ -1285,7 +1285,7 @@ session from section 2 exists. Remote commands pass
 
 Editing `riauth.toml` means stopping `riauth serve` first. A second process
 that opens the same redb file fails with code `storage_owned`: the store is
-already owned by another riAuth process. After the edit, start the same
+already owned by another Auth by Rhein Industries process. After the edit, start the same
 `riauth --config deployment-private/platform-lab/riauth.toml serve` command.
 Relative paths in that file resolve from the configuration file's directory.
 
@@ -1540,8 +1540,8 @@ the source comparison to the files it names.
 
 ## 12. Prepare one SAML service provider and one SAML source
 
-This procedure has two halves. riAuth is the identity provider for one
-service provider, and riAuth is the service provider for one upstream SAML
+This procedure has two halves. Auth by Rhein Industries is the identity provider for one
+service provider, and Auth by Rhein Industries is the service provider for one upstream SAML
 identity provider. The command names are the current
 [SamlCommand](../src/cli.rs) and [SourceCommand](../src/cli.rs). The profile
 detail is [Connect your first SAML service provider](saml.md#connect-your-first-saml-service-provider)
@@ -1836,7 +1836,7 @@ mode 0600.
 
 `keys import` prints `id`, `active`, and `retained_verification_keys`.
 The command posts the PEM it read to `/api/keys` as `private_key_pem`.
-The server stores the imported local signing key in the riAuth key store,
+The server stores the imported local signing key in the Auth by Rhein Industries key store,
 at `key_domains/<id>` for `saml-signing` and `source-sp`. `active` is the
 public JWK of that stored key.
 Importing a key whose `kid` is already present fails with
@@ -2475,7 +2475,7 @@ Still outside this slice, as later tasks:
   and the [outbound SCIM recipe](recipes/platform-outbound-scim.md)
   are the D03 recipes written so far. The SAML source recipe follows
   the in-process `Upstream` helper, and no named external IdP is
-  connected. The outbound SCIM recipe follows a second riAuth
+  connected. The outbound SCIM recipe follows a second Auth by Rhein Industries
   router on loopback HTTP, and no named SaaS directory is connected.
   The LDAP import recipe, the upstream OIDC recipe, and the outbound
   SCIM recipe cover both editions. The relying-party recipe is the

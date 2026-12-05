@@ -255,7 +255,7 @@ def check_dashboard(document, allowed, emitted, queue_names):
     problems = []
     if document.get("schemaVersion") != 39:
         problems.append("schemaVersion must be 39")
-    if document.get("title") != "riAuth alert metrics":
+    if document.get("title") != "Auth by Rhein Industries alert metrics":
         problems.append("unexpected dashboard title")
     if document.get("uid") != "riauth-alert-metrics":
         problems.append("unexpected dashboard uid")

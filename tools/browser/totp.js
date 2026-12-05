@@ -1,5 +1,5 @@
 // RFC 6238 time-based one-time passwords for the acceptance suite: HMAC-SHA1, 6 digits and
-// 30-second steps, which is what riAuth enrolls by default. Uses node:crypto only.
+// 30-second steps, which is what Auth by Rhein Industries enrolls by default. Uses node:crypto only.
 import { createHmac } from 'node:crypto';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';

@@ -1,5 +1,5 @@
 # Run one copy on each Linux service host. PostgreSQL and the TLS load balancer
-# are operated separately. Every riAuth process runs HTTP and all built-in workers.
+# are operated separately. Every Auth by Rhein Industries process runs HTTP and all built-in workers.
 name: riauth-node
 services:
   riauth:

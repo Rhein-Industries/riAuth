@@ -1650,7 +1650,7 @@ fn operator_resolution_needs_scoped_evidence_and_never_reports_delivery() {
         .core
         .provisioning_deactivation_resolve(&reader, &id, resolve("applied", evidence))
         .unwrap();
-    // The original intent and status stay; nothing claims riAuth delivered it.
+    // The original intent and status stay; nothing claims Auth by Rhein Industries delivered it.
     assert_eq!(resolved["status"], "stale");
     assert_eq!(resolved["outcome"], Value::Null);
     assert_eq!(resolved["delivered_at"], Value::Null);

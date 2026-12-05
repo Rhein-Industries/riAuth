@@ -50,7 +50,7 @@
     let body = null;
     try { body = await response.json(); } catch { /* An error can have no body. */ }
     if (!response.ok) {
-      const error = new Error(body?.error_description || body?.description || body?.error || "riAuth rejected the request.");
+      const error = new Error(body?.error_description || body?.description || body?.error || "Auth by Rhein Industries rejected the request.");
       error.status = response.status;
       throw error;
     }
@@ -135,7 +135,7 @@
     } catch (error) {
       busy = false;
       if (!error.status || error.status >= 500) {
-        notice("The response was lost or riAuth reported an error. Retry the same action with its saved request key, or inspect current state before starting a new action.");
+        notice("The response was lost or Auth by Rhein Industries reported an error. Retry the same action with its saved request key, or inspect current state before starting a new action.");
       } else {
         pending = null;
         notice(error.status === 409 ? "The review changed or this item was already decided. Refresh and inspect the current state before another action." :

@@ -142,7 +142,7 @@ pub struct EmptyStore {
 
 impl EmptyStore {
     /// Nothing exists yet at the configured location: no data directory, or no
-    /// riAuth schema in the database.
+    /// Auth by Rhein Industries schema in the database.
     pub fn untouched(&self) -> bool {
         match &self.database {
             None => !self.config.data_dir.exists(),

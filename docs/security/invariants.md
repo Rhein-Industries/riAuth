@@ -876,7 +876,7 @@ with A02 and the workflow workstream before implementing the engine.
 
 **Contract.** Immediate-peer trust gates forwarded identity/context. Exact
 allowed origin/target and supported header syntax constrain login/callback;
-untrusted caller identity headers and riAuth cookies cannot pass through to the
+untrusted caller identity headers and Auth by Rhein Industries cookies cannot pass through to the
 application as authority. WebSocket/unsafe request origin checks precede forwarding.
 
 **Observed enforcement.** [Outpost](../../src/outpost.rs) `proxy_peer`,
@@ -928,7 +928,7 @@ to terminate immediately; do not widen a next-request guarantee into that claim.
 ### RI-DEV-001: verified device trust belongs to one session, account and device
 
 **Contract.** Device trust requires a configured verifier with pinned key,
-algorithm and the configured riAuth audience, an unspent nonce for this account/session/
+algorithm and the configured Auth by Rhein Industries audience, an unspent nonce for this account/session/
 epoch, and a fixed device ID. Expiry is capped by verification freshness, signed
 proof and originating live session. Missing verifier or legacy unbound trust fails
 closed; trust cannot be borrowed by another session.
@@ -1120,7 +1120,7 @@ policy and equivalent evidence; it cannot silently restore pre-incident access.
 runs inside the restore import transaction (`commit_restore`), on a PostgreSQL
 store whose recorded cluster/database/table lineage changed (`verify_lineage`),
 and through offline `riauth recovery invalidate --database-restored`
-(`invalidate_restored`, refused while other riAuth PostgreSQL clients are
+(`invalidate_restored`, refused while other Auth by Rhein Industries PostgreSQL clients are
 connected). It deletes restored sessions, grants, families, one-time codes,
 pending proofs, proof mail and consents; clears pending MFA enrollment secrets
 (`users[*].totp_pending`); ends RP sessions (paged, rows kept for signing-key

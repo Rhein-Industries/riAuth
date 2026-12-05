@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 const MAX_RECOVERIES: usize = 16;
 
 /// Both attestations are required. They describe external operator work, not
-/// checks riAuth can infer from a dead node, expiry or an unreachable provider.
+/// checks Auth by Rhein Industries can infer from a dead node, expiry or an unreachable provider.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecoverDispatch {

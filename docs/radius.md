@@ -1,6 +1,6 @@
 # RADIUS and RadSec
 
-riAuth serves PAP and EAP-TLS RADIUS from the same Rust service as OIDC. Policy, group membership, password verification, TOTP/recovery codes and identity revocation use the identity store. Configure listeners in the private server TOML, and manage their policy clients through the normal agent client settings or manifests.
+Auth by Rhein Industries serves PAP and EAP-TLS RADIUS from the same Rust service as OIDC. Policy, group membership, password verification, TOTP/recovery codes and identity revocation use the identity store. Configure listeners in the private server TOML, and manage their policy clients through the normal agent client settings or manifests.
 
 ```toml
 [radius_listeners.lan]
@@ -15,7 +15,7 @@ shared_secret_file = "secrets/switch-radius"
 
 The service address 192.0.2.10 and NAS address 192.0.2.20 are documentation placeholders; replace them with addresses in your deployment.
 
-The shared secret must contain at least 32 non-whitespace ASCII bytes in an owner-only regular file. Use a distinct randomly generated secret for each NAS. riAuth requires Message-Authenticator on **every** Access-Request, verifies it before password processing, and puts it first in every response. An unregistered source, malformed packet or invalid authenticator receives no response. No legacy mode disables this check.
+The shared secret must contain at least 32 non-whitespace ASCII bytes in an owner-only regular file. Use a distinct randomly generated secret for each NAS. Auth by Rhein Industries requires Message-Authenticator on **every** Access-Request, verifies it before password processing, and puts it first in every response. An unregistered source, malformed packet or invalid authenticator receives no response. No legacy mode disables this check.
 
 A policy client needs `openid` and `radius` scopes, `service: false`, and `settings.radius`. It can have an empty redirect list. Normal `allowed_groups`, `require_mfa`, default ACR, device-trust requirements and `policy.access`/`policy.scopes.radius` restrictions apply. RADIUS creates a new session and currently has no exchange for the session-bound device-trust challenge; enabling `require_device_trust` therefore rejects authentication, including when another browser or CLI session is trusted. Active [temporary group grants](enterprise/ENT-01.md) can satisfy group policy until expiry/revocation; an established NAS session is still controlled by the NAS. Example reply settings:
 
@@ -82,7 +82,7 @@ tls12 = false
 fragment_size = 1024
 ```
 
-TLS 1.3 is the default. Explicit `tls12: true` also permits TLS 1.2 with Extended Master Secret. TLS 1.0/1.1, early data, tickets and resumption are disabled. Clients must verify the configured server CA, server SAN and revocation status. riAuth requires current PEM CRLs covering the entire client chain except its trust anchor; unknown, revoked, expired or not-yet-valid status fails closed. Update these files atomically before `nextUpdate`. The private server key requires owner-only permissions. File changes are loaded for each new handshake; changed trust material invalidates existing pending handshakes and cached accepts.
+TLS 1.3 is the default. Explicit `tls12: true` also permits TLS 1.2 with Extended Master Secret. TLS 1.0/1.1, early data, tickets and resumption are disabled. Clients must verify the configured server CA, server SAN and revocation status. Auth by Rhein Industries requires current PEM CRLs covering the entire client chain except its trust anchor; unknown, revoked, expired or not-yet-valid status fails closed. Update these files atomically before `nextUpdate`. The private server key requires owner-only permissions. File changes are loaded for each new handshake; changed trust material invalidates existing pending handshakes and cached accepts.
 
 Bind each CA-validated leaf certificate to an explicit existing user:
 

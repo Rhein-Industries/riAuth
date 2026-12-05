@@ -28,12 +28,12 @@
   // shown there is no form to report into, so any other failure ends the page too.
   function failed(error, linking, loading = false) {
     const back = linking ? security : undefined;
-    const report = loading ? (text) => end("riAuth couldn't continue this sign-in", text, back) : problem;
+    const report = loading ? (text) => end("Auth by Rhein Industries couldn't continue this sign-in", text, back) : problem;
     if (error.code === "source_login_expired") return end("This sign-in has ended", "It expired, was cancelled, or has already finished. Start again when you're ready.", back);
     if (error.code === "source_login_pending") return end("Your provider hasn't finished yet", "Finish at the provider, or start again.", back);
     if (error.code === "account_changed") return end("Your signed-in account changed", "The provider was not linked. Start linking again from account security.", security);
-    if (error.code === "access_denied") return end("riAuth couldn't finish this sign-in", error.description || "Your provider account wasn't accepted.", back);
-    if (error.status === 0) return report("Couldn't reach riAuth. Check your connection and try again.");
+    if (error.code === "access_denied") return end("Auth by Rhein Industries couldn't finish this sign-in", error.description || "Your provider account wasn't accepted.", back);
+    if (error.status === 0) return report("Couldn't reach Auth by Rhein Industries. Check your connection and try again.");
     if (error.status === 429) return report("Too many attempts. Wait a minute, then try again.");
     return report(error.description || "This sign-in couldn't be completed. Try again.");
   }
@@ -43,28 +43,28 @@
     const upstream = [data.name, data.email].filter(Boolean).join(" · ") || data.subject;
     $("review-provider").textContent = data.provider;
     $("review-upstream").textContent = data.email && data.email_verified === false ? `${upstream} (email not verified by the provider)` : upstream;
-    $("review-local-label").textContent = "riAuth account";
+    $("review-local-label").textContent = "Auth by Rhein Industries account";
     let confirm = "Sign in";
     if (data.linking) {
       $("review-eyebrow").textContent = "LINK A PROVIDER";
       $("review-title").textContent = `Link ${data.provider} to your account?`;
-      $("review-intro").textContent = `After linking, you can sign in to riAuth with this ${data.provider} account.`;
+      $("review-intro").textContent = `After linking, you can sign in to Auth by Rhein Industries with this ${data.provider} account.`;
       $("review-local").textContent = person(data.local_user);
       confirm = "Link account";
     } else if (data.local_user) {
       $("review-title").textContent = `Continue as ${data.local_user.display_name}?`;
-      $("review-intro").textContent = `${data.provider} confirmed who you are. riAuth will sign you in to this account.`;
+      $("review-intro").textContent = `${data.provider} confirmed who you are. Auth by Rhein Industries will sign you in to this account.`;
       $("review-local").textContent = person(data.local_user);
     } else if (data.auto_provision) {
-      $("review-title").textContent = "Create your riAuth account?";
-      $("review-intro").textContent = `No riAuth account uses this ${data.provider} account yet. Continuing creates one for it.`;
-      $("review-local-label").textContent = "New riAuth account";
+      $("review-title").textContent = "Create your Auth by Rhein Industries account?";
+      $("review-intro").textContent = `No Auth by Rhein Industries account uses this ${data.provider} account yet. Continuing creates one for it.`;
+      $("review-local-label").textContent = "New Auth by Rhein Industries account";
       $("review-local").textContent = "Created when you continue";
       confirm = "Create account and sign in";
     } else {
       // Nothing can finish: the provider account is not linked and cannot be created here.
       void RiAuth.post("api/portal/sources/finish", { approve: false }).catch(() => {});
-      end(`No riAuth account uses this ${data.provider} account`,
+      end(`No Auth by Rhein Industries account uses this ${data.provider} account`,
         `Sign in with your password or passkey first, then link ${data.provider} from account security. An administrator can also link it for you.`);
       return;
     }

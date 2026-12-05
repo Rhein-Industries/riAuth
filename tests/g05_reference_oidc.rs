@@ -212,7 +212,7 @@ fn local_reference_rp_cutover_rehearsal() {
     assert!(f.core.userinfo(&text(&rotated, "access_token")).is_err());
     eprintln!("G05-04 refresh rotated; replay invalid_grant and family access rejected");
 
-    // Rehearse the reviewed MFA policy after enrolling a new riAuth factor.
+    // Rehearse the reviewed MFA policy after enrolling a new Auth by Rhein Industries factor.
     common::client_policy::replace(&f.core, &f.admin, CLIENT, None, Some(true));
     assert!(
         f.core
@@ -256,7 +256,9 @@ fn local_reference_rp_cutover_rehearsal() {
     );
     let (_, recovered_claims) = rp.sign_in(&f, &recovered);
     assert_eq!(recovered_claims["sub"], claims["sub"]);
-    eprintln!("G05-06 riAuth recovery code accepted once; reused code denied; RP sub stable");
+    eprintln!(
+        "G05-06 Auth by Rhein Industries recovery code accepted once; reused code denied; RP sub stable"
+    );
 
     f.core.logout(&mfa).unwrap();
     assert!(f.core.userinfo(&text(&mfa_tokens, "access_token")).is_err());

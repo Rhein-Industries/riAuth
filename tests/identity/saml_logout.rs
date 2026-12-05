@@ -327,7 +327,7 @@ fn exercise(binary: Option<&Path>) {
     let upstream = peer(binary);
     let keys: crypto::Keys = f.core.store.get("meta", "keys").unwrap().unwrap();
     let local = PKey::private_key_from_pem(keys.active.pem.as_bytes()).unwrap();
-    let cert = saml_tests::cert(&local, "riAuth SLO");
+    let cert = saml_tests::cert(&local, "Auth by Rhein Industries SLO");
     provider(&f, "first", &sp1, &cert, false);
     provider(&f, "second", &sp2, &cert, true);
     let source = Source {
@@ -1081,7 +1081,7 @@ fn saml_source_logout_after_certificate_rollover_is_one_time_and_replay_spares_t
     let alice = f.user("logout-rollover");
     let keys: crypto::Keys = f.core.store.get("meta", "keys").unwrap().unwrap();
     let local = PKey::private_key_from_pem(keys.active.pem.as_bytes()).unwrap();
-    let cert = saml_tests::cert(&local, "riAuth SLO rollover");
+    let cert = saml_tests::cert(&local, "Auth by Rhein Industries SLO rollover");
     let upstream = peer(None);
     let replacement = peer(None);
     let source = Source {
@@ -1409,7 +1409,7 @@ fn saml_source_logout_unrelated_revocation_does_not_consume_old_request_after_tr
     let alice = f.user("logout-other-revoke");
     let keys: crypto::Keys = f.core.store.get("meta", "keys").unwrap().unwrap();
     let local = PKey::private_key_from_pem(keys.active.pem.as_bytes()).unwrap();
-    let cert = saml_tests::cert(&local, "riAuth SLO other revoke");
+    let cert = saml_tests::cert(&local, "Auth by Rhein Industries SLO other revoke");
     let upstream = peer(None);
     let added = peer(None);
     let source = Source {

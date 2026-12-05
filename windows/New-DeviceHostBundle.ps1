@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-Builds a signed, hash-bound riAuth Windows device-host delivery directory.
+Builds a signed, hash-bound Auth by Rhein Industries Windows device-host delivery directory.
 
 .DESCRIPTION
 Run on Windows with PowerShell 7 and a trusted code-signing certificate whose
@@ -211,8 +211,8 @@ try {
         [IO.File]::Delete($zipOutput)
         throw
     }
-    Write-Output "Signed riAuth Windows bundle: $output"
-    Write-Output "ZIP containing signed riAuth Windows bundle files: $zipOutput"
+    Write-Output "Signed Auth by Rhein Industries Windows bundle: $output"
+    Write-Output "ZIP containing signed Auth by Rhein Industries Windows bundle files: $zipOutput"
 } finally {
     if (Test-Path -LiteralPath $zipStaging) {
         Remove-Item -LiteralPath $zipStaging -Force

@@ -1,16 +1,16 @@
-<img src="assets/riauth-mark.svg" alt="riAuth logo" width="88">
+<img src="assets/riauth-mark.svg" alt="Auth by Rhein Industries logo" width="88">
 
-# riAuth
+# Auth by Rhein Industries
 
 **Your identity layer, on your infrastructure.**
 
-riAuth brings sign-in, single sign-on, application access, and identity administration into one self-hosted service. People get a familiar place to find their apps and sign in. Administrators get standards-based connections, clear access policies, and a way to preview desired-state changes before applying them.
+Auth by Rhein Industries brings sign-in, single sign-on, application access, and identity administration into one self-hosted service. People get a familiar place to find their apps and sign in. Administrators get standards-based connections, clear access policies, and a way to preview desired-state changes before applying them.
 
 **v0.1.6 · [MIT licensed](LICENSE)**
 
-## What you can do with riAuth
+## What you can do with Auth by Rhein Industries
 
-| Goal | How riAuth helps |
+| Goal | How Auth by Rhein Industries helps |
 | --- | --- |
 | **Give people a better sign-in experience** | Offer browser passkeys, passwords with optional authenticator codes, recovery codes, and terminal approval. The application portal shows each person the apps they can access, with search, categories, and favorites. |
 | **Connect applications and directories** | Use OpenID Connect, SAML, LDAP, SCIM, RADIUS, and forward authentication. Federate with upstream identity sources and apply group, application, and assurance policies across sign-in paths. |
@@ -29,7 +29,7 @@ Install the build prerequisites in the [getting-started guide](docs/getting-star
 
 ```sh
 git clone https://github.com/Rhein-Industries/riAuth.git
-cd riAuth
+cd Auth by Rhein Industries
 cargo install --locked --path .
 riauth init
 riauth serve
@@ -81,4 +81,4 @@ python3 scripts/check-docs.py
 
 ## Security and license
 
-Report vulnerabilities privately through the [security policy](SECURITY.md). riAuth is released under the [MIT License](LICENSE); dependency terms and source links are in the [third-party notices](THIRD_PARTY_NOTICES.md).
+Report vulnerabilities privately through the [security policy](SECURITY.md). Auth by Rhein Industries is released under the [MIT License](LICENSE); dependency terms and source links are in the [third-party notices](THIRD_PARTY_NOTICES.md).

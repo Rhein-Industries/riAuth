@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f8fc">
   <meta name="riauth-base" content="__BASE__">
-  <title>Administration · riAuth</title>
+  <title>Administration · Auth by Rhein Industries</title>
   <script src="__BASE__portal/assets/appearance.js"></script>
   <link rel="stylesheet" href="__BASE__portal/assets/app.css">
   <link rel="stylesheet" href="__BASE__portal/assets/admin.css">
@@ -37,7 +37,7 @@
 </defs></svg>
 <div class="shell">
   <aside class="sidebar" aria-label="Administration">
-    <a class="brand" href="#/applications" aria-label="riAuth administration home"><img class="brand-mark" src="__BASE__portal/assets/riauth-mark.svg" alt="" aria-hidden="true"><span>ri<span class="brand-light">Auth</span><small>ADMINISTRATION</small></span></a>
+    <a class="brand" href="#/applications" aria-label="Auth by Rhein Industries administration home"><img class="brand-mark" src="__BASE__portal/assets/riauth-mark.svg" alt="" aria-hidden="true"><span>Auth<small>BY RHEIN INDUSTRIES</small><small>ADMINISTRATION</small></span></a>
     <p class="nav-label">MANAGE</p>
     <nav aria-label="Sections" id="nav">
       <a class="nav-item" href="#/applications" data-section="applications"><svg class="icon"><use href="#i-app"/></svg><span>Applications</span><span class="nav-count" id="count-applications">—</span></a>
@@ -65,7 +65,7 @@
       <div id="view" hidden></div>
       <section class="loading-state" id="loading" aria-label="Loading" aria-busy="true"><div class="skeleton skeleton-heading"></div><div class="skeleton skeleton-text"></div><div class="skeleton skeleton-toolbar"></div><p>Loading administration…</p></section>
       <section class="empty-state gate" id="gate" hidden><span class="empty-icon"><svg class="icon" id="gate-icon"><use href="#i-lock"/></svg></span><h1 id="gate-title" tabindex="-1"></h1><p id="gate-text"></p><div class="gate-actions"><a class="button primary" id="gate-link" href="__BASE__apps"></a><button class="button secondary" id="gate-retry" type="button">Try again</button></div></section>
-      <noscript><div class="auth-panel"><h1>JavaScript is needed for administration</h1><p>Enable JavaScript and reload this page, or administer riAuth with its CLI and HTTP API.</p></div></noscript>
+      <noscript><div class="auth-panel"><h1>JavaScript is needed for administration</h1><p>Enable JavaScript and reload this page, or administer Auth by Rhein Industries with its CLI and HTTP API.</p></div></noscript>
     </main>
   </div>
 </div>
@@ -80,7 +80,7 @@
 </dialog>
 <dialog id="secret-dialog" class="security admin-dialog" aria-labelledby="secret-title">
   <h2 id="secret-title">Copy the client secret now</h2>
-  <p class="field-hint">riAuth stores only a hash. This is the only time the secret is shown; closing this dialog discards it.</p>
+  <p class="field-hint">Auth by Rhein Industries stores only a hash. This is the only time the secret is shown; closing this dialog discards it.</p>
   <div class="field"><label for="secret-value">Client secret for <span id="secret-client"></span></label><input id="secret-value" readonly spellcheck="false" autocomplete="off"></div>
   <div class="dialog-actions"><button class="button secondary" id="secret-copy" type="button"><svg class="icon"><use href="#i-copy"/></svg>Copy</button><button class="button primary" id="secret-close" type="button">I've stored it</button></div>
 </dialog>

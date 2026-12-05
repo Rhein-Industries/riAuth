@@ -2,7 +2,7 @@
 
 [Implementation](../../src/windows_login.rs) and [tests](../../tests/windows_login.rs).
 
-riAuth implements the enrollment and authentication protocol used by the
+Auth by Rhein Industries implements the enrollment and authentication protocol used by the
 [optional Windows device host and credential provider](../../windows/README.md).
 The source installer can register that provider, but no Windows interactive
 login has been tested. See [Windows device host and remaining credential
@@ -15,8 +15,8 @@ The protocol is a machine API. It is not a browser login and it does not issue a
 | Actor | What they do |
 | --- | --- |
 | Administrator, or an agent with `device.enroll` | Enroll, list, and revoke devices |
-| Windows device host and credential provider | The host protects the device secret and redeems tickets; the provider collects riAuth proof and a separate local Windows password |
-| riAuth | Stores only a hash of the device secret, checks the user, and returns a short-lived sign-in ticket |
+| Windows device host and credential provider | The host protects the device secret and redeems tickets; the provider collects Auth by Rhein Industries proof and a separate local Windows password |
+| Auth by Rhein Industries | Stores only a hash of the device secret, checks the user, and returns a short-lived sign-in ticket |
 
 Permission `device.enroll` is scoped to `device/<id>` or `*`. An agent cannot enroll, replace, or revoke a device for an administrator, including a device that is already bound to an administrator. A non-administrator session cannot enroll devices. Human administrators can.
 
@@ -74,7 +74,7 @@ Send a password **or** `reauth_session`, not both.
 
 1. The device secret must match the stored digest. A wrong secret, unknown device, revoked device, or username other than the bound user fails. A device bound to Alice cannot log in Bob, even with Bob's password.
 2. Password authentication is the normal local check: Argon2 (or a supported imported hash), the shared account lockout, and, when `totp_secret` is set, a TOTP or `ri_recovery_` code exactly as `riauth login` requires. A correct password with no code returns `mfa_required` so the provider can prompt. A wrong code is `invalid_credentials` and counts toward lockout. The missing-code prompt does not.
-3. Reauthentication, instead of a password, is an unexpired riAuth session for that same user whose `auth_time` is at most 300 seconds old. If TOTP is enrolled, that session must already have `mfa: true`. This is the same fresh-authentication window used before MFA changes. The session is not consumed.
+3. Reauthentication, instead of a password, is an unexpired Auth by Rhein Industries session for that same user whose `auth_time` is at most 300 seconds old. If TOTP is enrolled, that session must already have `mfa: true`. This is the same fresh-authentication window used before MFA changes. The session is not consumed.
 
 A disabled user fails. Success returns:
 
@@ -112,7 +112,7 @@ base64url(payload) || "." || base64url(tag)
 
 `payload` is compact JSON with keys in this order: `v` (1), `typ` (`windows-offline-logon`), `device_id`, `user_id`, `username`, `epoch`, `iat`, `exp`. No whitespace. `tag` is HMAC-SHA256 over those exact bytes. The MAC key is HMAC-SHA256 with the device secret as key and data `riauth.windows-offline/v1`, a zero byte, then the device id. Both HMACs are SHA-256. The tag check is constant-time.
 
-A credential provider that still has the device secret can verify the MAC, device id, embedded epoch, and expiry without calling riAuth. `exp - iat` is at most 72 hours. The provider must refuse the ticket after local expiry even while offline.
+A credential provider that still has the device secret can verify the MAC, device id, embedded epoch, and expiry without calling Auth by Rhein Industries. `exp - iat` is at most 72 hours. The provider must refuse the ticket after local expiry even while offline.
 
 Server `POST /api/windows-devices/offline/verify` repeats those checks and also requires the presented secret to match the current device hash, the device to be unrevoked, the user to be enabled, and `epoch` to equal the user's current epoch. It fails after a password or other epoch change, after expiry, after device revoke, and for a different device's secret. Rotation therefore kills offline tickets at the server: the old secret no longer matches the stored hash.
 
@@ -123,7 +123,7 @@ Limits, which a provider cannot paper over:
 - Offline tickets do not survive password epoch changes. `recover-admin`, a password update, self-service password change, and any other epoch bump make server verification fail. A provider that cached the previous epoch must discard the ticket once it sees the new epoch, and must not treat the ticket as valid across that change.
 - Audit records the device id and the actor. They do not include the device secret, the offline ticket, or the sign-in ticket.
 
-Break-glass is the existing local recovery, not this protocol. With the server stopped, `riauth recover-admin <username> --password-stdin` sets a new administrator password, optionally `--reset-mfa`, enables the account, and bumps the epoch. The user's riAuth password remains the online proof a provider must send. Neither recovery path requires the device secret. Neither one logs a person into Windows by itself.
+Break-glass is the existing local recovery, not this protocol. With the server stopped, `riauth recover-admin <username> --password-stdin` sets a new administrator password, optionally `--reset-mfa`, enables the account, and bumps the epoch. The user's Auth by Rhein Industries password remains the online proof a provider must send. Neither recovery path requires the device secret. Neither one logs a person into Windows by itself.
 
 ## Windows device host and remaining credential provider work
 
@@ -138,7 +138,7 @@ for host and provider updates and deregisters the provider on uninstall.
 
 No signed release artifact, Windows installation, secure-desktop interaction,
 or actual LSA logon has been validated here. Other Windows system credential
-providers remain available for recovery; this provider does not enforce riAuth
+providers remain available for recovery; this provider does not enforce Auth by Rhein Industries
 approval across those routes. Disabled-user behavior at the Windows logon UI
 also remains untested.
 

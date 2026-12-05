@@ -1,8 +1,8 @@
 # Platform LDAP-provider recipe
 
-riAuth serves a read-only LDAPv3 directory from a Platform process. Applications bind and search riAuth. This page is the listener the LDAPS and STARTTLS test builds, the searches and denials that test asserts, and the administrator commands that create the same records. It is not a record that the test ran on this revision.
+Auth by Rhein Industries serves a read-only LDAPv3 directory from a Platform process. Applications bind and search Auth by Rhein Industries. This page is the listener the LDAPS and STARTTLS test builds, the searches and denials that test asserts, and the administrator commands that create the same records. It is not a record that the test ran on this revision.
 
-The client in that test is the `ldap3` 0.12.1 crate (`sync`, `tls-rustls-aws-lc-rs`) linked into [tests/identity/network.rs](../../tests/identity/network.rs). The server codec is `ldap3_proto` 0.8.1. Neither crate is Active Directory or OpenLDAP. [LDAP import](../ldap.md) is the opposite direction: riAuth is the client, and `scripts/test-ldap.sh` starts `slapd`. This recipe does not configure `[directories.*]` and does not import accounts.
+The client in that test is the `ldap3` 0.12.1 crate (`sync`, `tls-rustls-aws-lc-rs`) linked into [tests/identity/network.rs](../../tests/identity/network.rs). The server codec is `ldap3_proto` 0.8.1. Neither crate is Active Directory or OpenLDAP. [LDAP import](../ldap.md) is the opposite direction: Auth by Rhein Industries is the client, and `scripts/test-ldap.sh` starts `slapd`. This recipe does not configure `[directories.*]` and does not import accounts.
 
 Behavior and the operator example live in [ldap-provider.md](../ldap-provider.md). Routes and the listener exist only in a Platform build. An Essentials configuration with `ldap_listeners` fails validation with `ldap_listeners requires the Platform build` ([src/edition.rs](../../src/edition.rs)).
 
@@ -80,7 +80,7 @@ A peer outside `allowed_peers` is dropped before an LDAP message ([src/ldap_serv
 | User bind | The user's password, plus the client policy (`allowed_groups`, and `require_mfa` when that flag is set). | Alice's password. `require_mfa` is false, and Alice still has TOTP enrolled. |
 | Listener file | Whoever edits `riauth.toml` and runs `riauth serve`. Not an HTTP permission. | `ldap_server::start` inside the test. |
 
-Group and user rows are ordinary riAuth records. Directory visibility uses durable membership. A temporary grant is not a `search_groups` membership ([ldap-provider.md](../ldap-provider.md)). The fixture grants durable membership only.
+Group and user rows are ordinary Auth by Rhein Industries records. Directory visibility uses durable membership. A temporary grant is not a `search_groups` membership ([ldap-provider.md](../ldap-provider.md)). The fixture grants durable membership only.
 
 ## Searches and paging the ldap3 test asserts
 
@@ -129,13 +129,13 @@ There is no LDAP-provider subcommand. Listener changes are `riauth.toml` plus `r
 | `mfa_begin` / `mfa_confirm` | `POST /api/mfa/enroll` and `POST /api/mfa/confirm`, or `riauth mfa enroll` and `riauth mfa confirm`, on that user's session. The test does not run those commands. |
 | `create_agent` | `POST /api/agents` with `Idempotency-Key: ldap-reader-create`, `If-Match: "<current-revision>"` and `{"id":"ldap-reader","ttl":3600,"permissions":[{"action":"ldap.search","resource":"client/ldap"}]}`, or `riauth --idempotency-key ldap-reader-create --if-revision '<current-revision>' agent create ldap-reader --permission ldap.search=client/ldap --ttl 3600 --out FILE`. Read the current numeric revision with `riauth revision`. An administrator session creates it. Only the first HTTP response contains `credential.token`; the CLI writes it to the new file. A server-side exact retry returns 409 `credential_already_issued` without a token; the CLI needs a new unused output path to send it if the first file exists. Inspect the agent and rotate if the credential file was never written. |
 | `revoke_agent` | `DELETE /api/agents/ldap-reader`, or `riauth agent revoke ldap-reader`. |
-| ldap3 simple bind | The application's own LDAP client. riAuth does not ship a bind command for this listener. |
+| ldap3 simple bind | The application's own LDAP client. Auth by Rhein Industries does not ship a bind command for this listener. |
 
 `GET /api/capabilities` reports `directory.ldap_provider` configured when `ldap_listeners` is non-empty. That flag does not mean a peer connected.
 
 ## What this fixture does not prove
 
-The OpenLDAP harness in [ldap.md](../ldap.md) imports into riAuth. Passing it does not exercise this listener, and passing this listener does not exercise `slapd`.
+The OpenLDAP harness in [ldap.md](../ldap.md) imports into Auth by Rhein Industries. Passing it does not exercise this listener, and passing this listener does not exercise `slapd`.
 
 In-process tests in [src/assembly/ldap_server.rs](../../src/assembly/ldap_server.rs) cover index paging, DN collisions, and the 2,000-user selection cap. They do not open a socket and were not run for this page. The ldap3 test's directory has two users.
 
@@ -182,4 +182,4 @@ After `update_user` set `ldap-bob` `enabled` to false, both commands exited 0 wi
 
 ## Other D03 recipes
 
-Still without a recipe page: RADIUS, Workspace, Entra, Shared Signals, device trust, HTTPS client certificates, Vault Transit, Windows device login, the embedded reverse proxy, and shared-domain SSO. The [OIDC relying party](oidc-relying-party.md), the [SAML IdP](platform-saml-idp.md), the [LDAP import](ldap-import.md), the [upstream OIDC recipe](upstream-oidc.md), the [inbound SCIM recipe](platform-inbound-scim.md), the [SAML source recipe](platform-saml-source.md), and the [outbound SCIM recipe](platform-outbound-scim.md) are separate. The SAML source IdP is the in-process `Upstream` helper, and no named external IdP is connected. The inbound SCIM client is in-process `oneshot`, and no named SCIM client is connected. The upstream issuer is the in-process loopback token endpoint, and Okta, Entra, and Google are not connected. The import page is the client of disposable loopback OpenLDAP, and a real Active Directory directory remains an open peer. That relying-party client is the in-tree axum fixture, not a named application. The SAML IdP signer is xmlsec1, and a named service provider remains an open peer. The outbound SCIM peer is a second riAuth router on loopback HTTP, and no named SaaS directory is connected. D04 emergency runbooks and D05 acceptance are separate work. The [capability matrix](../capability-matrix.md) records the protocol limits those recipes still have to cite.
+Still without a recipe page: RADIUS, Workspace, Entra, Shared Signals, device trust, HTTPS client certificates, Vault Transit, Windows device login, the embedded reverse proxy, and shared-domain SSO. The [OIDC relying party](oidc-relying-party.md), the [SAML IdP](platform-saml-idp.md), the [LDAP import](ldap-import.md), the [upstream OIDC recipe](upstream-oidc.md), the [inbound SCIM recipe](platform-inbound-scim.md), the [SAML source recipe](platform-saml-source.md), and the [outbound SCIM recipe](platform-outbound-scim.md) are separate. The SAML source IdP is the in-process `Upstream` helper, and no named external IdP is connected. The inbound SCIM client is in-process `oneshot`, and no named SCIM client is connected. The upstream issuer is the in-process loopback token endpoint, and Okta, Entra, and Google are not connected. The import page is the client of disposable loopback OpenLDAP, and a real Active Directory directory remains an open peer. That relying-party client is the in-tree axum fixture, not a named application. The SAML IdP signer is xmlsec1, and a named service provider remains an open peer. The outbound SCIM peer is a second Auth by Rhein Industries router on loopback HTTP, and no named SaaS directory is connected. D04 emergency runbooks and D05 acceptance are separate work. The [capability matrix](../capability-matrix.md) records the protocol limits those recipes still have to cite.

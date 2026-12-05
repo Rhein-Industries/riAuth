@@ -326,7 +326,7 @@ async fn capture_invitations(core: &Core, path: &Path) -> anyhow::Result<Vec<Str
         let messages = captured_messages(path)?;
         let invitations = messages
             .into_iter()
-            .filter(|message| message.contains("Your riAuth account invitation"))
+            .filter(|message| message.contains("Your Auth by Rhein Industries account invitation"))
             .collect::<Vec<_>>();
         if invitations.len() >= 3 {
             return Ok(invitations);

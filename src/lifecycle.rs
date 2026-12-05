@@ -418,9 +418,9 @@ pub(crate) fn enqueue(
     )?;
     tx.put("account_latest", &key, &hash)?;
     let subject = match purpose {
-        Purpose::Verify => "Verify your riAuth email",
-        Purpose::Reset => "Reset your riAuth password",
-        Purpose::Invite => "Your riAuth account invitation",
+        Purpose::Verify => "Verify your Auth by Rhein Industries email",
+        Purpose::Reset => "Reset your Auth by Rhein Industries password",
+        Purpose::Invite => "Your Auth by Rhein Industries account invitation",
     };
     // The proof travels in the fragment: opening or scanning the link never sends it.
     let browser_link = format!(

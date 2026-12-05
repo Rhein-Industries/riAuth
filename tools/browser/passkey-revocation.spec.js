@@ -19,7 +19,7 @@ import { fixtureStartupMs, startFixture } from './fixture.js';
 
 const VIEWPORT = { width: 390, height: 844 };
 const PASSKEY_NAME = 'Viewport passkey';
-const UNKNOWN = "This passkey isn't registered with riAuth. Use another passkey or sign in with your password.";
+const UNKNOWN = "This passkey isn't registered with Auth by Rhein Industries. Use another passkey or sign in with your password.";
 const CSP = /content.security.policy|csp violation|refused to (load|execute|apply|connect|frame)/i;
 
 test.use({ viewport: VIEWPORT, headless: true });
@@ -145,7 +145,7 @@ test('removing a passkey ends every session and rejects that credential', async 
     await expect(otherPage.locator('#auth')).toBeVisible();
     await expect(otherPage.locator('#catalogue')).toBeHidden();
 
-    // The shim still holds the credential. riAuth no longer does, so sign-in is refused.
+    // The shim still holds the credential. Auth by Rhein Industries no longer does, so sign-in is refused.
     expect(await context.credentials.get({ rpId: 'localhost' })).toHaveLength(1);
     await page.getByRole('button', { name: 'Sign in with a passkey' }).click();
     const rejected = page.locator('#auth-error');

@@ -62,7 +62,7 @@ async function rotateSession(context, user) {
   const before = await session();
   await other.goto(`${fixture.issuer}/admin`);
   await other.locator('#sign-out').click();
-  await expect(other.locator('#gate-title')).toHaveText('Sign in to administer riAuth');
+  await expect(other.locator('#gate-title')).toHaveText('Sign in to administer Auth by Rhein Industries');
   await signIn(other, user);
   const after = await session();
   expect(after.user.id).toBe(before.user.id);
@@ -314,7 +314,7 @@ test('stale, cancelled, expired and rejected reviews stay closed across session 
     await expect(review.getByRole('button', { name: 'Create application once' })).toBeDisabled();
     await context.clearCookies();
     await review.getByRole('button', { name: 'Refresh', exact: true }).click();
-    await expect(review.locator('#gate-title')).toHaveText('Sign in to administer riAuth');
+    await expect(review.locator('#gate-title')).toHaveText('Sign in to administer Auth by Rhein Industries');
     await expect(review.locator('#creation-digest')).toHaveCount(0);
   } finally { await context.close(); }
 });

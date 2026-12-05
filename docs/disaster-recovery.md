@@ -57,7 +57,7 @@ relative `--config`, such as the default `riauth.toml`.
 ## Keep outside the archive
 
 Keep these in a recovery secret store or record that does not depend on the
-riAuth host, its volumes or its database. Review the list after any configuration
+Auth by Rhein Industries host, its volumes or its database. Review the list after any configuration
 change.
 
 ### Keys and binaries (both editions)
@@ -69,7 +69,7 @@ change.
 | **A copy of `riauth.toml`** | Lists the referenced paths and settings you must provision *before* restoring. The archive's copy can be read only by restoring it. It omits `database_key_file` and comments. | Recoverable from the archive after restore, but some Platform files must exist before restore can finish. See [Restore order](#restore-order). |
 | **The exact server and maintenance artifacts**: edition, release version and checksums | Restore and recovery commands must run with the deployment's edition, at the same release that made the archive. See [Choose the binary](#choose-the-binary). | Rebuild the same edition and revision from source, or download the release again. |
 
-Make the backup key and the database key **different** keys. riAuth does not enforce
+Make the backup key and the database key **different** keys. Auth by Rhein Industries does not enforce
 this. Both key files must be owner-only (mode 0600 or 0400), at most 128 bytes,
 and must decode to 32 bytes. `riauth backup` sends the backup key to the running
 server in its request body, and the server performs the encryption. Use the HTTPS
@@ -83,13 +83,13 @@ a backup runs.
 | PostgreSQL connection file (`[postgres].connection_file`) | A libpq connection string that includes the database password. It must be an owner-only file of at most 16 KiB, with 1–8 hosts. |
 | PostgreSQL CA (`[postgres].ca_file`) and the `postgres.json` given to `init`, `restore` or `migrate-postgres` | Relative paths in the JSON resolve beside it. |
 | A dedicated database role and an empty database to restore into | Archive restore refuses a target that already holds records. |
-| The database operator's own backups, WAL and PITR configuration | riAuth does not operate them. Restoring them follows the [database-native procedure](recovery.md#postgresql-responsibilities-and-boundary). They are encrypted with the database key when storage encryption is on. |
+| The database operator's own backups, WAL and PITR configuration | Auth by Rhein Industries does not operate them. Restoring them follows the [database-native procedure](recovery.md#postgresql-responsibilities-and-boundary). They are encrypted with the database key when storage encryption is on. |
 
 ### Files referenced by `riauth.toml`
 
 Save the **contents** of every file your configuration references. Provision them
 at the same paths on the recovery host, or edit the paths in the restored
-`riauth.toml`. Every credential is a `*_file` path; riAuth accepts no inline secrets
+`riauth.toml`. Every credential is a `*_file` path; Auth by Rhein Industries accepts no inline secrets
 in `riauth.toml`.
 
 Both editions:
@@ -134,7 +134,7 @@ Record how to reach and, if needed, rebuild each of these. None of them is in th
   tenants.** Keep the application registrations and redirect URIs that match this
   issuer.
 - **Monitoring.** The Prometheus scrape token is an `operations.read` credential
-  issued by riAuth and stored on the monitoring side (see
+  issued by Auth by Rhein Industries and stored on the monitoring side (see
   [prometheus.yml](../deploy/prometheus.yml)). Restored credential state may not
   match it.
 - **Windows device hosts (Platform).** Device secrets live on each device. The server
@@ -174,7 +174,7 @@ opens the store with the **deployment's own edition and release**.
 
 ## Restore order
 
-Before you start, make sure no other riAuth process can serve under the issuer or
+Before you start, make sure no other Auth by Rhein Industries process can serve under the issuer or
 write to the target. Never run two servers against one redb file. For PostgreSQL,
 stop every node and fence a former database primary; see [availability](availability.md).
 
@@ -301,7 +301,7 @@ administrator exists. It does not show that any external credential or service w
 
 ## Unrecoverable cases
 
-No riAuth command can repair these:
+No Auth by Rhein Industries command can repair these:
 
 - **Backup key lost.** Every archive encrypted with it stays unreadable. When
   the live store still opens, follow
@@ -329,14 +329,14 @@ No riAuth command can repair these:
   Tokens signed by the old key are unaffected until they expire.
   The serving retention window for `rotate-key` is
   [credential compromise](credential-compromise.md).
-- **Referenced secret files lost.** riAuth cannot recover them. Re-issue them at the
+- **Referenced secret files lost.** Auth by Rhein Industries cannot recover them. Re-issue them at the
   issuing service: SMTP, LDAP, SCIM, Workspace or Entra, the Vault token, TLS
   certificates. On Platform, a restore that needs device-trust or RADIUS material
   cannot finish until replacements exist.
 - **Windows device secrets lost.** The server cannot return a lost device secret.
   Revoke the device and enroll it again, as described in
   [Windows device recovery](../windows/RECOVERY.md).
-- **Freshness.** riAuth cannot tell whether an archive or a physical database restore
+- **Freshness.** Auth by Rhein Industries cannot tell whether an archive or a physical database restore
   is the newest available. Choosing the right point in time is the operator's
   decision.
 

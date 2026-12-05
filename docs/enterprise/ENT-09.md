@@ -2,7 +2,7 @@
 
 [Implementation](../../src/reports.rs) and [tests](../../tests/reports.rs).
 
-This is an operational review control for riAuth administrators and agents. It is **not** a SOC, ISO, or other compliance certification, and it does not by itself make a deployment certifiable.
+This is an operational review control for Auth by Rhein Industries administrators and agents. It is **not** a SOC, ISO, or other compliance certification, and it does not by itself make a deployment certifiable.
 
 ## Contract
 

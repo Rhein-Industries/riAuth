@@ -304,7 +304,7 @@ fn lock_enforced(probe: &Path, store: &Path) -> Result<()> {
         Err(DatabaseError::DatabaseAlreadyOpen) => Ok(()),
         // redb locks before reading, so reaching the header means no lock stopped it.
         Ok(_) | Err(DatabaseError::RepairAborted) => Err(not_exclusive(format!(
-            "The filesystem holding the embedded redb store {} does not enforce file locks, so nothing would stop a second process from opening it. Move the data directory to local storage with file-lock support on the one host that runs riAuth, or configure PostgreSQL.",
+            "The filesystem holding the embedded redb store {} does not enforce file locks, so nothing would stop a second process from opening it. Move the data directory to local storage with file-lock support on the one host that runs Auth by Rhein Industries, or configure PostgreSQL.",
             store.display()
         ))),
         Err(error) => Err(Error::internal(error)),
@@ -318,7 +318,7 @@ pub(super) fn open_error(path: &Path, error: DatabaseError) -> Error {
             StatusCode::CONFLICT,
             "storage_owned",
             format!(
-                "The embedded redb store {} is already owned by another riAuth process. Stop the server or maintenance command holding it before a local storage command, manage a running server through its authorized API (riauth --server or riauthctl), or configure PostgreSQL for several service processes.",
+                "The embedded redb store {} is already owned by another Auth by Rhein Industries process. Stop the server or maintenance command holding it before a local storage command, manage a running server through its authorized API (riauth --server or riauthctl), or configure PostgreSQL for several service processes.",
                 path.display()
             ),
         ),
@@ -353,7 +353,7 @@ fn location(path: &Path) -> Result<(PathBuf, bool)> {
 fn refuse_shared(path: &Path, location: &Path, kind: Option<&str>) -> Result<()> {
     match kind.filter(|kind| SHARED.contains(kind)) {
         Some(kind) => Err(not_exclusive(format!(
-            "The embedded redb store {} resolves to {}, on a {kind} network or cluster filesystem, where file locks cannot keep one owning process across hosts. Stop every process using it and move the data directory to local storage on the one host that runs riAuth, or configure PostgreSQL for several service processes. Remote gateways and workers must use the authorized API, never this file.",
+            "The embedded redb store {} resolves to {}, on a {kind} network or cluster filesystem, where file locks cannot keep one owning process across hosts. Stop every process using it and move the data directory to local storage on the one host that runs Auth by Rhein Industries, or configure PostgreSQL for several service processes. Remote gateways and workers must use the authorized API, never this file.",
             path.display(),
             location.display()
         ))),
@@ -363,7 +363,7 @@ fn refuse_shared(path: &Path, location: &Path, kind: Option<&str>) -> Result<()>
 
 fn changed(path: &Path) -> Error {
     not_exclusive(format!(
-        "The storage reached by the embedded redb store {} changed while riAuth was opening it, for example through an automount or a replaced mount or link. Mount the data directory on local storage before starting riAuth, then retry.",
+        "The storage reached by the embedded redb store {} changed while Auth by Rhein Industries was opening it, for example through an automount or a replaced mount or link. Mount the data directory on local storage before starting Auth by Rhein Industries, then retry.",
         path.display()
     ))
 }
@@ -413,7 +413,7 @@ fn mount_table(path: &Path) -> Result<Option<String>> {
     match std::fs::read("/proc/self/mountinfo") {
         Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
         Err(error) => Err(not_exclusive(format!(
-            "Cannot confirm that the embedded redb store {} is on local storage: /proc/self/mountinfo is unreadable ({error}). Mount /proc for the riAuth process or configure PostgreSQL.",
+            "Cannot confirm that the embedded redb store {} is on local storage: /proc/self/mountinfo is unreadable ({error}). Mount /proc for the Auth by Rhein Industries process or configure PostgreSQL.",
             path.display()
         ))),
     }

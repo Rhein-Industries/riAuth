@@ -66,7 +66,7 @@ pub struct Manifest {
     /// removals. A running process keeps the definition until its next start.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub retired_connectors: Vec<crate::connector_definitions::RetiredConnector>,
-    /// The riAuth issuer this manifest was prepared for. When set, planning and applying fail
+    /// The Auth by Rhein Industries issuer this manifest was prepared for. When set, planning and applying fail
     /// unless the instance's issuer is exactly this value; unbound manifests stay portable.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub issuer: Option<String>,
@@ -341,7 +341,7 @@ impl Manifest {
         crate::connector_definitions::validate_manifest(self)?;
         Ok(())
     }
-    /// A bound manifest applies only where riAuth publishes exactly its issuer. Relying parties
+    /// A bound manifest applies only where Auth by Rhein Industries publishes exactly its issuer. Relying parties
     /// compare `iss` as a string, so issuers that differ only by a trailing slash differ.
     pub fn require_issuer(&self, instance: &str) -> Result<()> {
         match &self.issuer {

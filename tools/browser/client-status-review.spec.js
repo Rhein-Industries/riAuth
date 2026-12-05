@@ -52,7 +52,7 @@ async function rotateSession(context, user) {
   const other = await context.newPage();
   await other.goto(`${fixture.issuer}/admin`);
   await other.locator('#sign-out').click();
-  await expect(other.locator('#gate-title')).toHaveText('Sign in to administer riAuth');
+  await expect(other.locator('#gate-title')).toHaveText('Sign in to administer Auth by Rhein Industries');
   await signIn(other, user);
   return other;
 }
@@ -252,7 +252,7 @@ test('same-account session changes discard drafts and uncertain decisions before
     await otherReview.close();
     await context.clearCookies();
     await review.getByRole('button', { name: 'Refresh change' }).click();
-    await expect(review.locator('#gate-title')).toHaveText('Sign in to administer riAuth');
+    await expect(review.locator('#gate-title')).toHaveText('Sign in to administer Auth by Rhein Industries');
     await expect(review.locator('#status-digest')).toHaveCount(0);
   } finally { await context.close(); }
 });

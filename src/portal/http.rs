@@ -364,7 +364,7 @@ pub(crate) fn standalone_page_at(
         })
         .unwrap_or_default();
     let (title, text) = (escape(title), escape(text));
-    let mut reply=(status,Html(format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{title} · riAuth</title><link rel=\"stylesheet\" href=\"{}\"><body><main class=\"standalone\"><div class=\"auth-panel\"><span class=\"eyebrow\">riAuth</span><h1>{title}</h1><p>{text}</p>{link}</div></main></body></html>",escape(&css)))).into_response();
+    let mut reply=(status,Html(format!("<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>{title} · Auth by Rhein Industries</title><link rel=\"stylesheet\" href=\"{}\"><body><main class=\"standalone\"><div class=\"auth-panel\"><span class=\"eyebrow\">Auth by Rhein Industries</span><h1>{title}</h1><p>{text}</p>{link}</div></main></body></html>",escape(&css)))).into_response();
     reply.headers_mut().insert(
         "content-security-policy",
         HeaderValue::from_static(

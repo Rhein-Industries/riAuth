@@ -1,6 +1,6 @@
 # Platform forward-auth recipe
 
-One Platform integration: browser SSO in front of an application, using the repository templates for nginx `auth_request` and Traefik forwardAuth. The application receives identity headers. Login is an authorization-code flow with S256 PKCE, redeemed inside riAuth. This page is the configuration and the results the fixtures assert. It is not a record that those fixtures ran on this revision, and it is not a compatibility result for a deployed nginx or Traefik.
+One Platform integration: browser SSO in front of an application, using the repository templates for nginx `auth_request` and Traefik forwardAuth. The application receives identity headers. Login is an authorization-code flow with S256 PKCE, redeemed inside Auth by Rhein Industries. This page is the configuration and the results the fixtures assert. It is not a record that those fixtures ran on this revision, and it is not a compatibility result for a deployed nginx or Traefik.
 
 The configuration bodies are [deploy/nginx-forward-auth.conf](../../deploy/nginx-forward-auth.conf) and [deploy/traefik-forward-auth.yml](../../deploy/traefik-forward-auth.yml). Behavior, header names, and operator notes are in [proxy.md](../proxy.md). Routes are registered only in a Platform build ([src/api.rs](../../src/api.rs) `platform_routes`).
 
@@ -23,7 +23,7 @@ Both ignored tests call `Core::create_client` in process. They do not run `riaut
 
 The example in [proxy.md](../proxy.md) is a different client: `https://reports.example.test`, group `staff`, `--require-mfa`, and `implicit_consent: true`. Use that shape for an operator install. The statuses below are what the loopback fixtures assert, not what that example was run against.
 
-`POST /api/clients` with the same JSON, or `riauth client create`, is the supported way to create the client. An agent needs `client.write` on `client/{client_id}` ([src/core.rs](../../src/core.rs) `create_client`). Installing nginx or Traefik, and editing their files, is an infrastructure action. riAuth does not do it. `trusted_proxies` is server configuration: at most 64 exact IPs, no CIDR ([proxy.md](../proxy.md)).
+`POST /api/clients` with the same JSON, or `riauth client create`, is the supported way to create the client. An agent needs `client.write` on `client/{client_id}` ([src/core.rs](../../src/core.rs) `create_client`). Installing nginx or Traefik, and editing their files, is an infrastructure action. Auth by Rhein Industries does not do it. `trusted_proxies` is server configuration: at most 64 exact IPs, no CIDR ([proxy.md](../proxy.md)).
 
 An Essentials configuration that sets `proxy_listeners`, or a `forward_auth` or `outpost_start` rate-limit override, fails validation with `{field} requires the Platform build` ([src/edition.rs](../../src/edition.rs)).
 
@@ -36,12 +36,12 @@ An Essentials configuration that sets `proxy_listeners`, or a `forward_auth` or 
 | `{{RUNTIME}}` | empty temp directory (pid, error log, and temp paths live here) |
 | `{{LISTEN}}` | `127.0.0.1:{port}` |
 | `{{SERVER_NAME}}` | `127.0.0.1` |
-| `{{ISSUER}}` | loopback riAuth origin, no trailing slash |
+| `{{ISSUER}}` | loopback Auth by Rhein Industries origin, no trailing slash |
 | `{{CLIENT_ID}}` | `reports` |
 | `{{ORIGIN}}` | the same `http://127.0.0.1:{port}` as the client's `external_origin` |
 | `{{UPSTREAM}}` | loopback application |
 
-It starts `nginx -p {RUNTIME} -c {RUNTIME}/nginx.conf`. The template already sets `daemon off` and `master_process off`. It does not add TLS. `location = /_riauth_auth` is internal and calls `{ISSUER}/outpost/reports/auth` with the body off and `X-Original-URL {ORIGIN}$request_uri`. `location /outpost/reports/` is proxied to riAuth without `auth_request`. `location /` runs the provenance maps, then `auth_request`. A 401 from the subrequest becomes `@riauth_login`: methods other than GET and HEAD return 401; GET and HEAD return 302 to `$riauth_login`.
+It starts `nginx -p {RUNTIME} -c {RUNTIME}/nginx.conf`. The template already sets `daemon off` and `master_process off`. It does not add TLS. `location = /_riauth_auth` is internal and calls `{ISSUER}/outpost/reports/auth` with the body off and `X-Original-URL {ORIGIN}$request_uri`. `location /outpost/reports/` is proxied to Auth by Rhein Industries without `auth_request`. `location /` runs the provenance maps, then `auth_request`. A 401 from the subrequest becomes `@riauth_login`: methods other than GET and HEAD return 401; GET and HEAD return 302 to `$riauth_login`.
 
 The same `exercise` function runs the embedded Rust listener when nginx is absent (`rust_reverse_proxy_terminal_sso_headers_websocket_and_revocation`, not ignored). Assertions that sit in `if builtin` belong to that listener. They are listed under [What this recipe does not use](#what-this-recipe-does-not-use) and are not nginx results.
 
@@ -49,7 +49,7 @@ The same `exercise` function runs the embedded Rust listener when nginx is absen
 
 `traefik_forward_auth_real` is `#[ignore = "Set RIAUTH_TEST_TRAEFIK"]`. CI is written to download Traefik **v3.7.13** `linux/amd64` and require sha256 `52cd039a34258dd61c617a95d69252bc6bcae27c520f338186c31c7fef8f6394` before that test. This page did not download that binary or check the hash.
 
-The dynamic file is the deploy template with only these replacements: `{{CLIENT_ID}}` = `dashboard`, `{{RIAUTH_URL}}` = the loopback riAuth origin, `{{APP_HOST}}` = `localhost`, `{{ENTRYPOINT}}` = `web`, `{{APP_UPSTREAM}}` = the loopback application. `trustForwardHeader` stays `false`. No `tls: {}` is added. The test also writes this static file, which the dynamic template cannot set:
+The dynamic file is the deploy template with only these replacements: `{{CLIENT_ID}}` = `dashboard`, `{{RIAUTH_URL}}` = the loopback Auth by Rhein Industries origin, `{{APP_HOST}}` = `localhost`, `{{ENTRYPOINT}}` = `web`, `{{APP_UPSTREAM}}` = the loopback application. `trustForwardHeader` stays `false`. No `tls: {}` is added. The test also writes this static file, which the dynamic template cannot set:
 
 ```yaml
 global: { checkNewVersion: false, sendAnonymousUsage: false }
@@ -76,7 +76,7 @@ http:
       entryPoints: ["web"]
       service: issuer
   services:
-    issuer: { loadBalancer: { servers: [ { url: "{riAuth origin}" } ] } }
+    issuer: { loadBalancer: { servers: [ { url: "{Auth by Rhein Industries origin}" } ] } }
 ```
 
 `{{RIAUTH_URL}}` in the template is the internal address. The fixture uses loopback and does not send that address back through Traefik.
@@ -87,7 +87,7 @@ http:
 | --- | --- | --- |
 | Create or update the proxy client | Administrator session, or an agent with `client.write` on `client/{id}`. Manifest plan/apply uses the same permission. | In-process `create_client` as the initial administrator. |
 | Approve the browser login | The signed-in end user. `riauth request approve` refuses agent credentials (`Agent credentials cannot authenticate or consent as an end user`). | nginx: the `riauth` binary. Traefik binary test: `Core::authorize` in process, not the CLI. |
-| Deploy the proxy | Whoever manages that host. Not a riAuth permission. | The test process starts the binary. |
+| Deploy the proxy | Whoever manages that host. Not an Auth by Rhein Industries permission. | The test process starts the binary. |
 | Revoke the parent session | That session, via `POST /api/logout`, or an allowed caller of `DELETE /api/sessions/{id}`. | `Core::logout` on the session token. Neither binary test shells out to `riauth logout` or `riauth session revoke`. |
 
 The proxy client cannot be confidential, and it cannot require PAR, JAR, or DPoP ([proxy.md](../proxy.md)). Codes for a proxy client are refused at the token endpoint. The in-process test `proxy_client_codes_cannot_be_redeemed_at_the_token_endpoint` in [tests/signin_core.rs](../../tests/signin_core.rs) asserts `400 unauthorized_client` for `authorization_code` and `refresh_token`. That test was not run here, and it does not start nginx or Traefik.
@@ -188,4 +188,4 @@ No customer nginx package, no Traefik version other than the CI pin, no TLS vhos
 
 ## Other D03 recipes
 
-Still without a recipe page: RADIUS, Workspace, Entra, Shared Signals, device trust, HTTPS client certificates, Vault Transit, Windows device login, the embedded reverse proxy, and shared-domain SSO. The [LDAP provider](platform-ldap-provider.md), the [OIDC relying party](oidc-relying-party.md), the [SAML IdP](platform-saml-idp.md), the [LDAP import](ldap-import.md), the [upstream OIDC recipe](upstream-oidc.md), the [inbound SCIM recipe](platform-inbound-scim.md), the [SAML source recipe](platform-saml-source.md), and the [outbound SCIM recipe](platform-outbound-scim.md) are separate. The SAML source IdP is the in-process `Upstream` helper, and no named external IdP is connected. The inbound SCIM client is in-process `oneshot`, and no named SCIM client is connected. The upstream issuer is the in-process loopback token endpoint, and Okta, Entra, and Google are not connected. The import page follows disposable loopback OpenLDAP, and a real Active Directory directory remains an open peer. The relying-party client is the in-tree axum fixture, not a named application. The SAML IdP signer is xmlsec1, and a named service provider remains an open peer. The outbound SCIM peer is a second riAuth router on loopback HTTP, and no named SaaS directory is connected. D04 emergency runbooks and D05 acceptance are separate work. The [capability matrix](../capability-matrix.md) records the protocol limits those recipes still have to cite.
+Still without a recipe page: RADIUS, Workspace, Entra, Shared Signals, device trust, HTTPS client certificates, Vault Transit, Windows device login, the embedded reverse proxy, and shared-domain SSO. The [LDAP provider](platform-ldap-provider.md), the [OIDC relying party](oidc-relying-party.md), the [SAML IdP](platform-saml-idp.md), the [LDAP import](ldap-import.md), the [upstream OIDC recipe](upstream-oidc.md), the [inbound SCIM recipe](platform-inbound-scim.md), the [SAML source recipe](platform-saml-source.md), and the [outbound SCIM recipe](platform-outbound-scim.md) are separate. The SAML source IdP is the in-process `Upstream` helper, and no named external IdP is connected. The inbound SCIM client is in-process `oneshot`, and no named SCIM client is connected. The upstream issuer is the in-process loopback token endpoint, and Okta, Entra, and Google are not connected. The import page follows disposable loopback OpenLDAP, and a real Active Directory directory remains an open peer. The relying-party client is the in-tree axum fixture, not a named application. The SAML IdP signer is xmlsec1, and a named service provider remains an open peer. The outbound SCIM peer is a second Auth by Rhein Industries router on loopback HTTP, and no named SaaS directory is connected. D04 emergency runbooks and D05 acceptance are separate work. The [capability matrix](../capability-matrix.md) records the protocol limits those recipes still have to cite.

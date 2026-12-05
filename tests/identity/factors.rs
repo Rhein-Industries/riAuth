@@ -1158,7 +1158,7 @@ fn unknown_discoverable_credential_is_rejected_and_ceremony_consumed() {
     let f = Fixture::new();
     let bob = f.user("bob");
     let bob_id = text(&f.core.me(&bob).unwrap()["user"], "id");
-    // A key the authenticator holds but riAuth never registered.
+    // A key the authenticator holds but Auth by Rhein Industries never registered.
     let mut stranger = WebauthnAuthenticator::new(SoftPasskey::new(true));
     let start = f
         .core
@@ -1187,7 +1187,7 @@ fn unknown_discoverable_credential_is_rejected_and_ceremony_consumed() {
         (
             401,
             "unknown_passkey",
-            "This passkey isn't registered with riAuth. Use another passkey or sign in with your password."
+            "This passkey isn't registered with Auth by Rhein Industries. Use another passkey or sign in with your password."
         )
     );
     assert_eq!(

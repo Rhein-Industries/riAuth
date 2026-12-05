@@ -2,7 +2,7 @@
 
 [Implementation](../../src/mtls.rs) and [tests](../../tests/mtls.rs).
 
-riAuth can authenticate an enrolled user from a client certificate on `POST /api/login/certificate` and open a normal session. The profile is optional. When `client_certificates` is absent, the HTTPS listener stays on `with_no_client_auth` and the login route reports that the feature is not configured.
+Auth by Rhein Industries can authenticate an enrolled user from a client certificate on `POST /api/login/certificate` and open a normal session. The profile is optional. When `client_certificates` is absent, the HTTPS listener stays on `with_no_client_auth` and the login route reports that the feature is not configured.
 
 This is not EAP-TLS enrollment. RADIUS keeps `certificate.read`, `certificate.write`, and `radius.enroll`. HTTPS bindings use `mtls.read` and `mtls.bind` on `user/{username}`.
 
@@ -30,9 +30,9 @@ When the profile is enabled, TLS session resumption is disabled on that listener
 
 ## Termination topologies
 
-1. **Native TLS.** riAuth terminates HTTPS. After the handshake, the peer certificate chain is copied from the rustls connection into the request extensions. `X-Client-Cert`, `Forwarded`, and any other certificate header are ignored unless `forwarded_header` is set **and** the immediate TCP peer is one of `trusted_proxies`.
+1. **Native TLS.** Auth by Rhein Industries terminates HTTPS. After the handshake, the peer certificate chain is copied from the rustls connection into the request extensions. `X-Client-Cert`, `Forwarded`, and any other certificate header are ignored unless `forwarded_header` is set **and** the immediate TCP peer is one of `trusted_proxies`.
 
-2. **TLS terminated at a trusted proxy.** Set `forwarded_header` to the header that carries the client certificate PEM (leaf first, then intermediates). Percent-encoded PEM is decoded once. The header is accepted only from an immediate peer listed in `trusted_proxies`. riAuth verifies that PEM against `trust_anchors_file` and the optional CRL. A header is not proof by itself. If native TLS is not configured, `forwarded_header` is required; the issuer may be HTTP only on loopback, under the existing issuer rules.
+2. **TLS terminated at a trusted proxy.** Set `forwarded_header` to the header that carries the client certificate PEM (leaf first, then intermediates). Percent-encoded PEM is decoded once. The header is accepted only from an immediate peer listed in `trusted_proxies`. Auth by Rhein Industries verifies that PEM against `trust_anchors_file` and the optional CRL. A header is not proof by itself. If native TLS is not configured, `forwarded_header` is required; the issuer may be HTTP only on loopback, under the existing issuer rules.
 
 3. **Direct client plus a forged header.** A peer that is not in `trusted_proxies` cannot authenticate with the header. The header is not parsed for that peer. If that peer also presents a TLS client certificate, only the TLS certificate is verified.
 

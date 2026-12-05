@@ -28,7 +28,7 @@
       return;
     }
     ended = true;
-    problem("riAuth returned an unexpected result. Reload this page to check the original sign-in.");
+    problem("Auth by Rhein Industries returned an unexpected result. Reload this page to check the original sign-in.");
     $("stage-reload").hidden = false;
   }
   async function send(button, path, body) {

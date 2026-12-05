@@ -2948,7 +2948,7 @@ async fn ended_session_logout_page_says_this_browser_is_still_signed_in() {
         (
             &cookies[..],
             "That session is signed out",
-            "This browser is still signed in to riAuth.",
+            "This browser is still signed in to Auth by Rhein Industries.",
         ),
         (
             &cookies[..1],

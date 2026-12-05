@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Disposable encrypted-storage handoff of installed native binaries.
 
-The separately compiled test probe uses riAuth Store::inspect to decrypt rows.
+The separately compiled test probe uses Auth by Rhein Industries Store::inspect to decrypt rows.
 PostgreSQL ciphertext is checked independently through SQL. This is local
 source/artifact evidence, never official release provenance.
 """
@@ -151,7 +151,7 @@ def connected_pg_refusal(programs, port, database, maintenance, config, token):
             raise AssertionError("other PostgreSQL client did not connect")
         denied = gate.cli(maintenance, "--config", config, "transition-activate",
                           "--target", "platform", "--token", token, expected=5)
-        matrix.require("Stop every riAuth process" in denied["error"]["message"],
+        matrix.require("Stop every Auth by Rhein Industries process" in denied["error"]["message"],
                        "connected writer was not refused")
     finally:
         connected.terminate()

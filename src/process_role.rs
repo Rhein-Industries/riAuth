@@ -89,14 +89,14 @@ pub fn validate(
         ProcessRole::Gateway => {
             if !selection.accept_partial_duties {
                 bail!(
-                    "Process role gateway does not run background jobs. Set process.accept_partial_duties = true to confirm that omission. riAuth does not check that any other process runs them"
+                    "Process role gateway does not run background jobs. Set process.accept_partial_duties = true to confirm that omission. Auth by Rhein Industries does not check that any other process runs them"
                 );
             }
         }
         ProcessRole::Worker => {
             if !selection.accept_partial_duties {
                 bail!(
-                    "Process role worker does not serve authentication routes or bind protocol listeners. Set process.accept_partial_duties = true to confirm that omission. riAuth does not check that any other process serves them"
+                    "Process role worker does not serve authentication routes or bind protocol listeners. Set process.accept_partial_duties = true to confirm that omission. Auth by Rhein Industries does not check that any other process serves them"
                 );
             }
             if browser_ui {

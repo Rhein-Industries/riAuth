@@ -274,7 +274,7 @@ pub fn totp_with(
         .with_skew(1)
         .with_step_duration(settings.period)
         .with_secret(secret)
-        .with_issuer(Some("riAuth"))
+        .with_issuer(Some("Auth by Rhein Industries"))
         .with_account_name(username)
         .build()
         .map_err(Error::internal)

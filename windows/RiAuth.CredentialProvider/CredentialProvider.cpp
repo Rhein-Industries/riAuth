@@ -1,4 +1,4 @@
-// Interactive local-account credential provider for the riAuth device protocol.
+// Interactive local-account credential provider for the Auth by Rhein Industries device protocol.
 // The Windows password never goes to DeviceHost. Every serialization first asks
 // DeviceHost to redeem a fresh server ticket for the enrolled identity and SID.
 
@@ -50,9 +50,9 @@ struct FieldDefinition {
 };
 
 constexpr FieldDefinition kFields[kFieldCount] = {
-    {CPFT_LARGE_TEXT, L"riAuth"},
+    {CPFT_LARGE_TEXT, L"Auth by Rhein Industries"},
     {CPFT_SMALL_TEXT, L"Online approval for the enrolled local Windows account"},
-    {CPFT_PASSWORD_TEXT, L"riAuth password"},
+    {CPFT_PASSWORD_TEXT, L"Auth by Rhein Industries password"},
     {CPFT_PASSWORD_TEXT, L"One-time code (if required)"},
     {CPFT_PASSWORD_TEXT, L"Local Windows password"},
     {CPFT_SUBMIT_BUTTON, L"Sign in"},
@@ -546,7 +546,7 @@ public:
             *response = CPGSR_RETURN_CREDENTIAL_FINISHED;
             return S_OK;
         }
-        Duplicate(L"riAuth approval unavailable or denied. Check the connection and credentials.",
+        Duplicate(L"Auth by Rhein Industries approval unavailable or denied. Check the connection and credentials.",
                   statusText);
         *statusIcon = CPSI_ERROR;
         return S_OK;
@@ -606,7 +606,7 @@ public:
     }
     HRESULT STDMETHODCALLTYPE SetSerialization(
         const CREDENTIAL_PROVIDER_CREDENTIAL_SERIALIZATION*) override {
-        // Never accept caller-provided credentials as riAuth approval.
+        // Never accept caller-provided credentials as Auth by Rhein Industries approval.
         return E_NOTIMPL;
     }
     HRESULT STDMETHODCALLTYPE Advise(ICredentialProviderEvents*, UINT_PTR) override { return S_OK; }

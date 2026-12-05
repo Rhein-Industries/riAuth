@@ -1,7 +1,7 @@
 #requires -Version 7.0
 <#
 .SYNOPSIS
-Verifies, installs, updates, or removes a signed riAuth Windows bundle.
+Verifies, installs, updates, or removes a signed Auth by Rhein Industries Windows bundle.
 
 .DESCRIPTION
 Install, update and uninstall require elevated 64-bit PowerShell 7 on Windows.
@@ -90,7 +90,7 @@ function Write-DowngradeIntent {
         throw 'Windows eventcreate.exe is unavailable; refusing an unaudited downgrade.'
     }
     $operator = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-    $description = "riAuth DeviceHost recovery by $operator; installed=$CurrentVersion; highest=$HighestVersion; target=$TargetVersion; host_sha256=$TargetHostSha256; provider_sha256=$TargetProviderSha256; reason=$Reason"
+    $description = "Auth by Rhein Industries DeviceHost recovery by $operator; installed=$CurrentVersion; highest=$HighestVersion; target=$TargetVersion; host_sha256=$TargetHostSha256; provider_sha256=$TargetProviderSha256; reason=$Reason"
     $output = & $eventCreate /L APPLICATION /T WARNING /ID 801 /SO RiAuthDeviceHost /D $description 2>&1
     if ($LASTEXITCODE -ne 0) {
         throw "Could not write the Windows Application downgrade audit event; refusing update: $output"
@@ -1617,7 +1617,7 @@ try {
         try { Remove-Item -LiteralPath $quarantineDirectory -Recurse -Force } catch {
             Write-Warning "Device host registration was removed, but signed binaries remain at $quarantineDirectory and require cleanup after LogonUI releases them: $_"
         }
-        Write-Output 'Uninstalled riAuth device host and credential provider. The empty ProgramData directory, if present, was retained.'
+        Write-Output 'Uninstalled Auth by Rhein Industries device host and credential provider. The empty ProgramData directory, if present, was retained.'
     }
 } finally {
     if ($hasMutex) { $mutex.ReleaseMutex() }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Loopback GNU Lasso service-provider helper against riAuth's SAML IdP.
+# Loopback GNU Lasso service-provider helper against the Auth by Rhein Industries SAML IdP.
 # Compiles scripts/lasso-saml-sp.c when pkg-config finds lasso. Does not start
 # shibd, slapd, radiusd, or download Lasso. The helper is a separate program.
 set -euo pipefail

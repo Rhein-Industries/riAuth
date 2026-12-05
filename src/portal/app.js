@@ -55,7 +55,7 @@
     $("workspace-navigation").hidden = $("workspace-header").hidden = !workspace;
     const title = name === "settings" ? "Settings" : name === "security" ? factor.codes ? $("codes-title").textContent : "Sign-in and security"
       : name === "catalogue" ? "Your applications" : name === "error" ? "Applications unavailable" : "Sign in";
-    document.title = `${title} · riAuth`;
+    document.title = `${title} · Auth by Rhein Industries`;
     $("breadcrumb-current").textContent = title;
     for (const id of ["catalogue", "auth", "error", "loading", "security-page", "settings-page"]) $(id).hidden = id !== (name === "security" || name === "settings" ? `${name}-page` : name);
     $("security-content").hidden = !!factor.codes;
@@ -296,7 +296,7 @@
     $("collection-title").replaceChildren(document.createTextNode(favorites ? "Favorite applications " : "All applications "), element("span", "", `(${visible.length})`));
     if (state.page === "catalogue" && !factor.codes) {
       $("breadcrumb-current").textContent = favorites ? "Favorites" : "Applications";
-      document.title = `${favorites ? "Your favorites" : "Your applications"} · riAuth`;
+      document.title = `${favorites ? "Your favorites" : "Your applications"} · Auth by Rhein Industries`;
     }
     $("apps").classList.toggle("list", state.view === "list");
     for (const view of ["grid", "list"]) { $(`view-${view}`).classList.toggle("selected", state.view === view); $(`view-${view}`).setAttribute("aria-pressed", String(state.view === view)); }
@@ -485,8 +485,8 @@
   function describe(error, fallback) {
     if (error?.name === "NotAllowedError" || error?.name === "AbortError") return "Passkey sign-in was cancelled or timed out. Select the button to try again.";
     if (error?.status === 429) return "Too many attempts from your network. Try again in a minute.";
-    if (error?.status === 503) return "riAuth is busy. Try again in a moment.";
-    if (error?.status === 0) return "Couldn't reach riAuth. Check your connection and try again.";
+    if (error?.status === 503) return "Auth by Rhein Industries is busy. Try again in a moment.";
+    if (error?.status === 0) return "Couldn't reach Auth by Rhein Industries. Check your connection and try again.";
     if (["invalid_credentials", "unknown_passkey"].includes(error?.code) && error.description) return error.description;
     return fallback;
   }
@@ -1056,7 +1056,7 @@
   });
   $("codes-download").addEventListener("click", () => {
     if (!factor.codes) return;
-    const heading = `riAuth recovery codes${factor.codes.username ? ` for ${factor.codes.username}` : ""} at ${location.host}`;
+    const heading = `Auth by Rhein Industries recovery codes${factor.codes.username ? ` for ${factor.codes.username}` : ""} at ${location.host}`;
     const url = URL.createObjectURL(new Blob([`${heading}\nEach code signs you in once.\n\n${factor.codes.list.join("\n")}\n`], { type: "text/plain;charset=utf-8" }));
     const link = element("a"); link.href = url; link.download = "riauth-recovery-codes.txt";
     document.body.append(link); link.click(); link.remove();

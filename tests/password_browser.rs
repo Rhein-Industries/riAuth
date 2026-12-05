@@ -108,7 +108,9 @@ fn reset_mail(f: &Fixture, username: &str) -> Vec<(String, String)> {
         .filter_map(|(_, delivery)| {
             let body = delivery["body"].as_str()?;
             let code = body.lines().find(|line| line.starts_with("ri_mail_"))?;
-            (body.starts_with("Reset your riAuth password") && body.contains(&marker)).then(|| {
+            (body.starts_with("Reset your Auth by Rhein Industries password")
+                && body.contains(&marker))
+            .then(|| {
                 (
                     delivery["created_at"].as_u64().unwrap(),
                     body.to_owned(),

@@ -11,7 +11,7 @@ if (welcome) {
 const title = document.querySelector("title");
 if (title) {
   const brandTitle = () => {
-    const branded = document.title.replace(/ · riAuth$/, " · Acme workspace");
+    const branded = document.title.replace(/ · Auth by Rhein Industries$/, " · Acme workspace");
     if (document.title !== branded) document.title = branded;
   };
   new MutationObserver(brandTitle).observe(title, {

@@ -88,7 +88,7 @@ test('the one-time secret is dropped when the session ends or the account change
   let secret = await createWebApp(page, 'Reports one', 'https://reports-one.example.com/callback');
   await context.clearCookies();
   await page.getByRole('button', { name: 'Refresh' }).click();
-  await expect(page.locator('#gate-title')).toHaveText('Sign in to administer riAuth');
+  await expect(page.locator('#gate-title')).toHaveText('Sign in to administer Auth by Rhein Industries');
   await secretGone(page, secret);
 
   // Another person signs in from a second tab; this tab then sees a non-administrator.
@@ -121,7 +121,7 @@ test('the one-time secret is dropped when the session ends or the account change
   await portalSignIn(other, fixture.admin);
   secret = await createWebApp(other, 'Reports four', 'https://reports-four.example.com/callback');
   await other.locator('#sign-out').click();
-  await expect(other.locator('#gate-title')).toHaveText('Sign in to administer riAuth');
+  await expect(other.locator('#gate-title')).toHaveText('Sign in to administer Auth by Rhein Industries');
   await secretGone(other, secret);
 });
 

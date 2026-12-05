@@ -71,7 +71,7 @@ pub struct Oauth {
     pub client_id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub client_secret_file: Option<PathBuf>,
-    /// Read on every refresh-token acquisition. riAuth never writes this file.
+    /// Read on every refresh-token acquisition. Auth by Rhein Industries never writes this file.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub refresh_token_file: Option<PathBuf>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -2189,7 +2189,7 @@ fn validate_oauth(oauth: &Oauth) -> Result<()> {
         OauthGrant::RefreshToken => {
             if oauth.refresh_token_file.is_none() {
                 return Err(Error::bad(
-                    "refresh_token grant requires refresh_token_file; riAuth does not write that file",
+                    "refresh_token grant requires refresh_token_file; Auth by Rhein Industries does not write that file",
                 ));
             }
         }

@@ -16,7 +16,7 @@
       location.assign(target.href);
     } catch (failure) {
       error.textContent = failure.status === 429 ? "Too many sign-in attempts. Wait a minute, then try again."
-        : failure.status === 0 ? "Couldn't reach riAuth. Check your connection and try again."
+        : failure.status === 0 ? "Couldn't reach Auth by Rhein Industries. Check your connection and try again."
           : failure.description || `Couldn't start signing in with ${source.name}. Try again.`;
       error.hidden = false; error.focus();
     }
